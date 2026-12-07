@@ -7,7 +7,7 @@ following your normal setting.
 
 ![The same recipe website twice. Left: Light, and the button at the top of Zen's sidebar shows a sparkle. Right: Dark, and the button shows a moon.](images/light-and-dark.png)
 
-*Version 1.3.6. A mod for [Zen Browser](https://zen-browser.app/), maintained by
+*Version 1.3.7. A mod for [Zen Browser](https://zen-browser.app/), maintained by
 YiftahCooper as a fork of
 [Zen Site Appearance Toggle by ravenothere](https://github.com/ravenothere/Zen-Site-Appearance-Toggle).*
 
@@ -132,6 +132,10 @@ All of these apply at once, without a restart.
 - **The button changed, but the website didn't.** The website has its own theme
   setting, or only one design. See [Good to know](#good-to-know).
 - **Updating from version 1.1.0 or 1.1.1:** restart Zen after the update.
+- **The "Context-Fill in Website SVGs" checkbox is gone.** Version 1.3.7 removed it,
+  because the mod's icons don't need it. If you once ticked it, Firefox's
+  `svg.context-properties.content.enabled` setting is still on for websites. To turn
+  it back off, open `about:config`, search for that name and click its reset arrow.
 - More cases, with what was found and what is still unsolved, are in
   [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 

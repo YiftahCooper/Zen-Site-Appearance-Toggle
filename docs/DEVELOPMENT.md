@@ -6,7 +6,8 @@ verification results. Browser profiles, cookies, local captures, recordings and
 old build directories are not prerequisites. Do not copy a user's browser
 profile to reproduce a bug.
 
-The runtime is version 1.3.6 (Title Case setting labels). 1.3.5 fixed the right-click menu marking every
+The runtime is version 1.3.7 (the SVG context-fill checkbox removed); 1.3.6 put the
+setting labels in Title Case. 1.3.5 fixed the right-click menu marking every
 choice as selected and the unlabelled button in Zen's overflow menu; 1.3.4 moved
 the Original icons into packaged files, and 1.3.3 made tab notifications update
 only the affected tab and replaced the 750 ms page poll with event-driven
@@ -197,8 +198,10 @@ reported the Dark request (`prefers-color-scheme: dark` matched) but have no
 answered with Google's traffic check, so results pages and signed-in Google were not
 re-checked. `svg.context-properties.content.enabled` on or off made no pixel
 difference to the toolbar icon in light or dark Zen: the icons are `chrome://` files,
-which may always use context-fill. The checkbox for that preference is therefore
-labelled as a legacy setting for website SVGs. Its `defaultValue: true` does not turn it
+which may always use context-fill. 1.3.6 labelled the checkbox for that preference as a legacy setting
+for website SVGs, and 1.3.7 removed it (the owner's choice, 7 December 2026). The mod
+never writes the preference, so removing the checkbox leaves it as each user set it;
+the README tells users how to reset it in `about:config`. Its `defaultValue: true` does not turn it
 on: Sine writes a checkbox default only for a preference that doesn't exist, and Firefox
 defines this one (false). In a fresh profile it stayed off after the settings were
 shown (checked 7 December 2026); only people who tick it have it on.

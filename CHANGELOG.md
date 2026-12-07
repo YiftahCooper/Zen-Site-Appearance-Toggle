@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.7 (7 December 2026)
+
+- The "Legacy: Allow Context-Fill in Website SVGs" checkbox is removed from the
+  settings. Since 1.3.4 the toolbar icons don't need it, and ticking it only switched
+  on a Firefox feature for every website. Removing the checkbox doesn't change that
+  Firefox setting: if you ticked it once, reset
+  `svg.context-properties.content.enabled` in `about:config` to turn it back off.
+
 ## 1.3.6 (7 December 2026)
 
 - Setting names and section headings in the settings are in Title Case. Nothing else
