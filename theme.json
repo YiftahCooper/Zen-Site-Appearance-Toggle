@@ -3,7 +3,7 @@
   "name": "Zen Site Appearance Toggle",
   "description": "Remember appearance for each website, shared across workspaces or separately within each workspace.",
   "homepage": "https://github.com/YiftahCooper/Zen-Site-Appearance-Toggle",
-  "image": "https://raw.githubusercontent.com/YiftahCooper/Zen-Site-Appearance-Toggle/main/images/zen-site-appearance-toggle-preview.png",
+  "image": "https://raw.githubusercontent.com/YiftahCooper/Zen-Site-Appearance-Toggle/main/images/light-and-dark.png",
   "style": {
     "chrome": "chrome/userChrome.css"
   },

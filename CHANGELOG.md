@@ -1,0 +1,71 @@
+# Changelog
+
+## 1.3.5 (7 December 2026)
+
+- The right-click menu marks only the current choice. Before, all four entries
+  showed as selected, because Zen, like Firefox, treats any `checked` attribute as checked,
+  even `checked="false"`.
+- In Zen's **»** overflow menu (used when the sidebar is too narrow) the button
+  now shows its name, **Website Appearance**, next to the icon. Before, it was an
+  unlabelled icon there. On the toolbar it still shows only the icon.
+- New README for first-time users, with new pictures made in a disposable test
+  profile. The old preview images are removed. The detailed rules moved to
+  [docs/DETAILS.md](docs/DETAILS.md).
+- Checked on Zen 1.25.1b.
+
+## 1.3.4 (9 November 2026)
+
+The Original moon, sparkle and sun icons follow the toolbar's icon colour again.
+On Zen 1.24 (Gecko 159) they had turned black on every theme, because the
+browser no longer passes the toolbar colour to icons embedded in the script.
+They now ship as files in `icons/` next to each script. The Zen icon set,
+overrides and settings are unchanged.
+
+## 1.3.3 (7 November 2026)
+
+Less background work with many open tabs. A tab's title, icon, progress or
+sound changes no longer make the mod re-check every tab; only the tab whose
+website, workspace or loaded state changed is updated, and saved choices are
+read once per change. The selected page is no longer sampled every 750 ms: it
+is checked when it is selected, loads or navigates, when the requested
+appearance changes, when its window returns, and when the website changes its
+`<html>` or `<body>` attributes or its colour-scheme media query. A slow
+10-second check remains for an active, visible window. The GitHub favicon
+contrast fix re-checks only the tab whose icon, address or tab structure
+changed. Behaviour and saved settings are unchanged.
+
+## 1.3.2 (12 October 2026)
+
+The toolbar icon and the next click follow the selected page's detected
+appearance, including changes made with the website's own theme controls. See
+[the verification notes](verification/page-appearance-1.3.2.md).
+
+## 1.3.1 (7 October 2026)
+
+"Within each workspace" became the default in Zen; explicitly chosen modes are
+kept. See the [follow-up verification](verification/default-scope-1.3.1.md).
+
+## 1.3.0 (4 October 2026)
+
+Toolbar choices stay with the current website, the settings dialog is more
+compact, and stock GitHub favicons keep their contrast. Added reversible
+Google and Gemini website setup with verified repainting and recovery of unsent
+search text. See the [verification summary](verification/release-1.3.0.md).
+
+## 1.2.0 (1 October 2026)
+
+Choices are remembered per website, per workspace, or per website within each
+workspace, with site grouping and the browser-default control in the settings.
+Fixed the Light/Dark toggle and the System setting. The mod unloads cleanly in
+Sine. See [verification/README.md](verification/README.md).
+
+## 1.1.1 (1 October 2026)
+
+Selecting an Essential tab no longer resets a workspace's appearance. See
+[verification/essentials-1.1.1.md](verification/essentials-1.1.1.md).
+
+## 1.1.0 and earlier
+
+The original mod by [ravenothere](https://github.com/ravenothere/Zen-Site-Appearance-Toggle):
+a toolbar button that switches website appearance, the Original and Zen icon
+sets, and Firefox support.

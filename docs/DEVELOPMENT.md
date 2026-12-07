@@ -6,12 +6,13 @@ verification results. Browser profiles, cookies, local captures, recordings and
 old build directories are not prerequisites. Do not copy a user's browser
 profile to reproduce a bug.
 
-The runtime is version 1.3.3, which made tab notifications update only the
-affected tab and replaced the 750 ms page poll with event-driven sampling. The
-development consolidation on 29 October 2026 did not change the installed mod
-scripts. Native results in the release
-reports describe the recorded versions; they are not claims that the current
-browser has been retested or that an everyday profile has accepted the mod.
+The runtime is version 1.3.5. It fixed the right-click menu marking every
+choice as selected and the unlabelled button in Zen's overflow menu; 1.3.4 moved
+the Original icons into packaged files, and 1.3.3 made tab notifications update
+only the affected tab and replaced the 750 ms page poll with event-driven
+sampling. Native results in the release reports describe the recorded
+versions; they are not claims that the current browser has been retested or
+that an everyday profile has accepted the mod.
 
 ## Source map
 
@@ -64,7 +65,7 @@ node --test tests/*.test.cjs
 python -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Expect generated-file parity, 226 passing JavaScript checks and 10 passing
+Expect generated-file parity, 233 passing JavaScript checks and 10 passing
 Python helper checks on this revision. They normally finish within seconds.
 Stop on a failure and inspect it before rerunning. These commands do not change
 the mod; after a source edit, run `node tools/build.cjs` deliberately and review
@@ -163,6 +164,28 @@ Search and Images passed in separate historical fixtures; signed-in account
 routing and a full same-profile Search-to-Images sequence remain distinct
 coverage gaps. Everyday acceptance, native Firefox and full fx-autoconfig
 startup are not established by the disposable checks.
+
+## README pictures
+
+`tools/readme_screenshots.py` remakes the pictures in `images/` (2x scale, no
+metadata). It runs a disposable Zen with only this mod on a private Xvfb screen,
+using `zenshot.py` and `zenprobe.py` from the
+[Zen-Mods](https://github.com/YiftahCooper/Zen-Mods) repository
+(`development/tools/`), and serves two fictional websites through a local proxy,
+so no real browsing appears. Linux or WSL only:
+
+```bash
+ZENSHOT_TOOLS=<Zen-Mods>/development/tools python3 tools/readme_screenshots.py
+```
+
+The manual 1.3.5 check on Zen 1.25.1b (7 December 2026, Linux, fresh profiles)
+covered: click and all four right-click choices, per-workspace choices in two
+workspaces, a restart, live changes in the settings (saved choice, icon set,
+light icon, an override), System following an OS light/dark change, light and
+dark Zen, sidebar on the right, compact mode, the » overflow menu, loading the
+script twice, Sine disable and re-enable, and running next to the Zen-Mods mods
+and the Search Engine Select and Even Better New Tab Button forks. Google,
+Gemini and GitHub were not re-checked.
 
 ## Publishing and rollback
 
