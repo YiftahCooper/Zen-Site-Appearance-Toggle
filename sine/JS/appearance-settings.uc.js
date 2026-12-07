@@ -314,26 +314,26 @@ function satEnvironment(win,notify){
       for(const [value,text]of options){const o=el('option',text);o.value=value;input.appendChild(o);}
       row.appendChild(input);parent.appendChild(row);return input;
     }
-    const defaultSection=section('Browser default');
-    const defaults=select(defaultSection,'sat-browser-default','Appearance without a saved choice',[[2,'System'],[1,'Light'],[0,'Dark']]);
+    const defaultSection=section('Browser Default');
+    const defaults=select(defaultSection,'sat-browser-default','Appearance Without a Saved Choice',[[2,'System'],[1,'Light'],[0,'Dark']]);
     defaultSection.appendChild(el('p','System follows your device. Website setup makes supported websites follow this appearance automatically.'));
-    const remember=section('Remember website choices');
+    const remember=section('Remember Website Choices');
     const hasWorkspaces=Services.appinfo?.name?.toLowerCase().includes('zen');
-    const scope=select(remember,'sat-scope','Save toolbar choices',hasWorkspaces?[['workspace-site','Within each workspace'],['site','Share across workspaces']]:[['site','This website']]);
+    const scope=select(remember,'sat-scope','Save Toolbar Choices',hasWorkspaces?[['workspace-site','Within each workspace'],['site','Share across workspaces']]:[['site','This website']]);
     remember.appendChild(el('p','The toolbar automatically saves Light or Dark for the website. Right-click for System (follow your device) or Use browser default (remove the saved exception).'));
-    const savedSection=section('Saved appearance choices'),saved=el('div');saved.id='sat-saved-choices';savedSection.appendChild(saved);
-    icons=section('Toolbar icons','sat-toolbar-icons');
+    const savedSection=section('Saved Appearance Choices'),saved=el('div');saved.id='sat-saved-choices';savedSection.appendChild(saved);
+    icons=section('Toolbar Icons','sat-toolbar-icons');
     icons.appendChild(el('p','Sun or Sparkle = Light · Moon = Dark. System follows your device; Use browser default follows the default chosen above.'));
-    const advanced=el('details');advanced.id='sat-advanced-settings';advanced.appendChild(el('summary','Advanced: site grouping and icon overrides'));panel.appendChild(advanced);
-    advanced.appendChild(el('h3','Site grouping'));
+    const advanced=el('details');advanced.id='sat-advanced-settings';advanced.appendChild(el('summary','Advanced: Site Grouping and Icon Overrides'));panel.appendChild(advanced);
+    advanced.appendChild(el('h3','Site Grouping'));
     advanced.appendChild(el('p','Grouping uses domain names and bundled host aliases; it does not learn from browsing. Add an exact hostname rule to join a known group or keep it separate. Rules apply across workspaces.'));
-    const row=el('label','Exact hostname'),hostname=el('input');row.className='sat-choice';hostname.id='sat-group-host';hostname.type='text';hostname.placeholder='shop.example.com';row.appendChild(hostname);advanced.appendChild(row);
+    const row=el('label','Exact Hostname'),hostname=el('input');row.className='sat-choice';hostname.id='sat-group-host';hostname.type='text';hostname.placeholder='shop.example.com';row.appendChild(hostname);advanced.appendChild(row);
     const groups=select(advanced,'sat-group-target','Group',[['automatic','Automatic'],['independent','Keep hostname separate']]);
     const preview=el('p');preview.id='sat-group-preview';advanced.appendChild(preview);
     const button=el('button','Apply grouping');button.type='button';button.id='sat-group-apply';advanced.appendChild(button);
     const existing=el('ul');existing.id='sat-saved-groups';advanced.appendChild(existing);
-    overrides=el('section');overrides.className='sat-section';overrides.id='sat-icon-overrides';overrides.appendChild(el('h3','Individual icon overrides'));advanced.appendChild(overrides);
-    const websiteSetup=el('details');websiteSetup.id='sat-website-setup';websiteSetup.appendChild(el('summary','Website setup'));
+    overrides=el('section');overrides.className='sat-section';overrides.id='sat-icon-overrides';overrides.appendChild(el('h3','Individual Icon Overrides'));advanced.appendChild(overrides);
+    const websiteSetup=el('details');websiteSetup.id='sat-website-setup';websiteSetup.appendChild(el('summary','Website Setup'));
     const setupRecords=el('div');websiteSetup.appendChild(setupRecords);advanced.appendChild(websiteSetup);
     message=el('p');message.id='sat-settings-message';message.setAttribute('role','status');panel.appendChild(message);
     const label=v=>({dark:'Dark',light:'Light',system:'System',inherit:'the browser default'})[v||'inherit'];

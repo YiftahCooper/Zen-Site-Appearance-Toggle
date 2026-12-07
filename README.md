@@ -7,7 +7,7 @@ following your normal setting.
 
 ![The same recipe website twice. Left: Light, and the button at the top of Zen's sidebar shows a sparkle. Right: Dark, and the button shows a moon.](images/light-and-dark.png)
 
-*Version 1.3.5. A mod for [Zen Browser](https://zen-browser.app/), maintained by
+*Version 1.3.6. A mod for [Zen Browser](https://zen-browser.app/), maintained by
 YiftahCooper as a fork of
 [Zen Site Appearance Toggle by ravenothere](https://github.com/ravenothere/Zen-Site-Appearance-Toggle).*
 
@@ -78,28 +78,30 @@ Google Search and Gemini have their own theme setting, which overrides what the
 browser asks for. The first time you use the button there, the mod sets that
 website setting to follow the browser, so the button works. It remembers the
 original setting, and **Undo website setup** in the settings (under
-**Advanced**) puts it back.
+**Advanced**, **Website Setup**) puts it back.
 
 ## Settings
 
 All of these apply at once, without a restart.
 
-![The mod's settings: Browser default, Remember website choices, the saved appearance choices with a menu for each website, Toolbar icons, and a closed Advanced section.](images/settings.png)
+![The mod's settings: Browser Default, Remember Website Choices, the saved appearance choices with a menu for each website, Toolbar Icons, and a closed Advanced section.](images/settings.png)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| Appearance without a saved choice | System | What websites get when you haven't chosen for them: System (your computer's setting), Light or Dark. This is the same setting as Zen's **Settings → Appearance → Website appearance**; changing one changes the other. |
-| Save toolbar choices | Within each workspace | **Within each workspace:** a choice applies in the workspace where you made it. **Share across workspaces:** one choice per website everywhere. Each mode keeps its own list, so switching back brings your earlier choices back. |
-| Saved appearance choices | – | Every website you have chosen for. Change a choice here, or pick **Use browser default** to remove it. |
-| Icon set | Original | The mod's own icons, or Zen's. |
-| Light mode icon | Sparkle | Sparkle or Sun for Light. |
-| Advanced | – | Site grouping (make one exact host name share another site's choice, or keep it separate), a separate icon choice for each icon, and **Website setup** with **Undo** for Google and Gemini. |
+| Appearance Without a Saved Choice | System | What websites get when you haven't chosen for them: System (your computer's setting), Light or Dark. This is the same setting as Zen's **Settings → Appearance → Website appearance**; changing one changes the other. |
+| Save Toolbar Choices | Within each workspace | **Within each workspace:** a choice applies in the workspace where you made it. **Share across workspaces:** one choice per website everywhere. Each mode keeps its own list, so switching back brings your earlier choices back. |
+| Saved Appearance Choices | – | Every website you have chosen for. Change a choice here, or pick **Use browser default** to remove it. |
+| Icon Set | Original | The mod's own icons, or Zen's. |
+| Light Mode Icon | Sparkle | Sparkle or Sun for Light. |
+| Advanced | – | Site grouping (make one exact host name share another site's choice, or keep it separate), a separate icon choice for each icon, and **Website Setup** with **Undo** for Google and Gemini. |
 
 ## Good to know
 
 - **Some websites ignore it.** A website with its own theme switch, set to Light
   or Dark, can override the browser's request. Set that switch to "System" or
-  "Device default" on the website. A website with only one design can't change.
+  "Device default" on the website. A website with only one design can't change:
+  BBC's websites are an example (checked in December 2026, they have no dark design,
+  and BBC Sport even tells the browser it is light only).
 - **Privacy:** choices are saved in Zen's own settings on your computer. The mod
   never needs your browsing history or page titles. On Google and Gemini it changes
   only their theme setting, as described above. When that reloads a Google page

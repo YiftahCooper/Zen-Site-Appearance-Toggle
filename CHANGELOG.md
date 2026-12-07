@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.6 (7 December 2026)
+
+- Setting names and section headings in the settings are in Title Case. Nothing else
+  changes; your saved choices and settings stay as they are.
+
 ## 1.3.5 (7 December 2026)
 
 - The right-click menu marks only the current choice. Before, all four entries

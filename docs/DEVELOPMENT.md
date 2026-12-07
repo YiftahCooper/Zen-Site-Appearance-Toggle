@@ -6,7 +6,7 @@ verification results. Browser profiles, cookies, local captures, recordings and
 old build directories are not prerequisites. Do not copy a user's browser
 profile to reproduce a bug.
 
-The runtime is version 1.3.5. It fixed the right-click menu marking every
+The runtime is version 1.3.6 (Title Case setting labels). 1.3.5 fixed the right-click menu marking every
 choice as selected and the unlabelled button in Zen's overflow menu; 1.3.4 moved
 the Original icons into packaged files, and 1.3.3 made tab notifications update
 only the affected tab and replaced the 750 ms page poll with event-driven
@@ -186,6 +186,18 @@ dark Zen, sidebar on the right, compact mode, the » overflow menu, loading the
 script twice, Sine disable and re-enable, and running next to the Zen-Mods mods
 and the Search Engine Select and Even Better New Tab Button forks. Google,
 Gemini and GitHub were not re-checked.
+
+The 1.3.6 check on Zen 1.25.1b (7 December 2026, Linux, fresh signed-out profile)
+covered the settings labels, Google's home page (the button switched it to Dark and
+back to Light, through the `cs=` reload) and BBC pages (bbc.com, /news, /sport,
+/weather; bbc.co.uk redirected to bbc.com from the test location). The BBC pages
+reported the Dark request (`prefers-color-scheme: dark` matched) but have no
+`prefers-color-scheme` rules and stay light; BBC Sport declares
+`<meta name="color-scheme" content="only light">`. A Google search-results page
+answered with Google's traffic check, so results pages and signed-in Google were not
+re-checked. `svg.context-properties.content.enabled` on or off made no pixel
+difference to the toolbar icon in light or dark Zen: the icons are `chrome://` files,
+which may always use context-fill.
 
 ## Publishing and rollback
 

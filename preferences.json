@@ -7,7 +7,7 @@
     "type": "dropdown",
     "value": "number",
     "property": "mod.zensiteappearancetoggle.iconset",
-    "label": "🎨 Icon set",
+    "label": "🎨 Icon Set",
     "defaultValue": 0,
     "placeholder": false,
     "options": [
@@ -25,7 +25,7 @@
     "type": "dropdown",
     "value": "number",
     "property": "mod.zensiteappearancetoggle.lighticon",
-    "label": "☀️ Light mode icon",
+    "label": "☀️ Light Mode Icon",
     "defaultValue": 0,
     "placeholder": false,
     "options": [
@@ -41,7 +41,7 @@
   },
   {
     "type": "separator",
-    "label": "🔧 Individual icon overrides (optional)",
+    "label": "🔧 Individual Icon Overrides (Optional)",
     "margin": "15px 0 15px 0"
   },
   {
@@ -54,7 +54,7 @@
     "type": "dropdown",
     "value": "number",
     "property": "mod.zensiteappearancetoggle.override.moon",
-    "label": "🌙 Moon icon",
+    "label": "🌙 Moon Icon",
     "defaultValue": 0,
     "placeholder": false,
     "options": [
@@ -76,7 +76,7 @@
     "type": "dropdown",
     "value": "number",
     "property": "mod.zensiteappearancetoggle.override.sparkle",
-    "label": "✨ Sparkle icon",
+    "label": "✨ Sparkle Icon",
     "defaultValue": 0,
     "placeholder": false,
     "options": [
@@ -98,7 +98,7 @@
     "type": "dropdown",
     "value": "number",
     "property": "mod.zensiteappearancetoggle.override.sun",
-    "label": "☀️ Sun icon",
+    "label": "☀️ Sun Icon",
     "defaultValue": 0,
     "placeholder": false,
     "options": [
@@ -124,7 +124,7 @@
   {
     "type": "checkbox",
     "property": "svg.context-properties.content.enabled",
-    "label": "⚠️ Enable SVG context-fill (required for icons to match toolbar color — keep this enabled)",
+    "label": "⚠️ Enable SVG Context-Fill (Required for Icons to Match Toolbar Color — Keep This Enabled)",
     "defaultValue": true
   }
 ]
