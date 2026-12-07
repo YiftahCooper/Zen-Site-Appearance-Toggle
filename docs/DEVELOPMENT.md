@@ -197,7 +197,11 @@ reported the Dark request (`prefers-color-scheme: dark` matched) but have no
 answered with Google's traffic check, so results pages and signed-in Google were not
 re-checked. `svg.context-properties.content.enabled` on or off made no pixel
 difference to the toolbar icon in light or dark Zen: the icons are `chrome://` files,
-which may always use context-fill.
+which may always use context-fill. The checkbox for that preference is therefore
+labelled as a legacy setting for website SVGs. Its `defaultValue: true` does not turn it
+on: Sine writes a checkbox default only for a preference that doesn't exist, and Firefox
+defines this one (false). In a fresh profile it stayed off after the settings were
+shown (checked 7 December 2026); only people who tick it have it on.
 
 ## Publishing and rollback
 

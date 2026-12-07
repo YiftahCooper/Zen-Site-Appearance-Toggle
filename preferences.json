@@ -124,7 +124,7 @@
   {
     "type": "checkbox",
     "property": "svg.context-properties.content.enabled",
-    "label": "⚠️ Enable SVG Context-Fill (Required for Icons to Match Toolbar Color — Keep This Enabled)",
+    "label": "Legacy: Allow Context-Fill in Website SVGs (Not Needed for the Toolbar Icons)",
     "defaultValue": true
   }
 ]

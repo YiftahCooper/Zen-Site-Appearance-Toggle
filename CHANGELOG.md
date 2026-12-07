@@ -4,6 +4,11 @@
 
 - Setting names and section headings in the settings are in Title Case. Nothing else
   changes; your saved choices and settings stay as they are.
+- The SVG context-fill checkbox no longer says it is required. Since 1.3.4 the toolbar
+  icons keep the toolbar colour with it on or off; it now reads "Legacy: Allow
+  Context-Fill in Website SVGs (Not Needed for the Toolbar Icons)".
+- The README says what was and wasn't checked on BBC and Google, and what to do when
+  Google or Gemini setup can't finish.
 
 ## 1.3.5 (7 December 2026)
 

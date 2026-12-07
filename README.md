@@ -75,10 +75,18 @@ Choices made in a private window are forgotten when the window closes.
 ### Google and Gemini
 
 Google Search and Gemini have their own theme setting, which overrides what the
-browser asks for. The first time you use the button there, the mod sets that
-website setting to follow the browser, so the button works. It remembers the
+browser asks for. The first time you use the button there, the mod tries to set
+that website setting to follow the browser, so the button works. It remembers the
 original setting, and **Undo website setup** in the settings (under
 **Advanced**, **Website Setup**) puts it back.
+
+The setup can't always finish: it doesn't run in private windows, and it stops
+when it can't tell which signed-in Google account a page belongs to, or when the
+website's settings page doesn't look as expected. If the button still changes
+nothing there, set the website's own theme to **System** or **Device default** (on
+Google: **Settings**, **Dark theme**) and the button works again. Checked in December 2026
+on Google's home page, signed out; results pages and signed-in accounts were not
+re-checked.
 
 ## Settings
 
@@ -99,9 +107,10 @@ All of these apply at once, without a restart.
 
 - **Some websites ignore it.** A website with its own theme switch, set to Light
   or Dark, can override the browser's request. Set that switch to "System" or
-  "Device default" on the website. A website with only one design can't change:
-  BBC's websites are an example (checked in December 2026, they have no dark design,
-  and BBC Sport even tells the browser it is light only).
+  "Device default" on the website. A website with only one design can't change.
+  BBC is an example: in December 2026 bbc.com, BBC News, BBC Sport and BBC Weather had
+  no dark design, and BBC Sport even tells the browser it is light only. (bbc.co.uk
+  redirected to bbc.com from the test location, so the UK site wasn't checked.)
 - **Privacy:** choices are saved in Zen's own settings on your computer. The mod
   never needs your browsing history or page titles. On Google and Gemini it changes
   only their theme setting, as described above. When that reloads a Google page
