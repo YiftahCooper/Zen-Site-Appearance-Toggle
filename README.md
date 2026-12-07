@@ -133,9 +133,10 @@ All of these apply at once, without a restart.
   setting, or only one design. See [Good to know](#good-to-know).
 - **Updating from version 1.1.0 or 1.1.1:** restart Zen after the update.
 - **The "Context-Fill in Website SVGs" checkbox is gone.** Version 1.3.7 removed it,
-  because the mod's icons don't need it. If you once ticked it, Firefox's
-  `svg.context-properties.content.enabled` setting is still on for websites. To turn
-  it back off, open `about:config`, search for that name and click its reset arrow.
+  because the mod's icons don't need it. Removing it doesn't change Firefox's
+  `svg.context-properties.content.enabled` setting. Open `about:config` and search for
+  that name: if it shows `true` and you want Firefox's default back, click its reset
+  arrow.
 - More cases, with what was found and what is still unsolved, are in
   [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
