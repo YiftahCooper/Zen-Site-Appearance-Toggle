@@ -5,8 +5,8 @@
 - The right-click menu marks only the current choice. Before, all four entries
   showed as selected, because Zen, like Firefox, treats any `checked` attribute as checked,
   even `checked="false"`.
-- In Zen's **»** overflow menu (used when the sidebar is too narrow) the button
-  now shows its name, **Website Appearance**, next to the icon. Before, it was an
+- In the **»** overflow menu (where Zen moves the button when the sidebar is too
+  narrow, or where you can put it in Customize Toolbar) the button now shows its name, **Website Appearance**, next to the icon. Before, it was an
   unlabelled icon there. On the toolbar it still shows only the icon.
 - New README for first-time users, with new pictures made in a disposable test
   profile. The old preview images are removed. The detailed rules moved to

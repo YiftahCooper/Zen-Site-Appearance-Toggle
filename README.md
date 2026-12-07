@@ -101,8 +101,11 @@ All of these apply at once, without a restart.
   or Dark, can override the browser's request. Set that switch to "System" or
   "Device default" on the website. A website with only one design can't change.
 - **Privacy:** choices are saved in Zen's own settings on your computer. The mod
-  never needs your browsing history, page titles or search words. On Google and
-  Gemini it changes only their theme setting, as described above.
+  never needs your browsing history or page titles. On Google and Gemini it changes
+  only their theme setting, as described above. When that reloads a Google page
+  where you had typed a search but not sent it, the mod keeps the typed words in
+  memory for a moment and puts them back after the reload; they are never saved
+  ([details](docs/DETAILS.md#google-and-gemini)).
 - **Tested** on Zen 1.25.1b (December 2026) on Linux in a fresh profile, in light
   and dark Zen, with the sidebar on either side, compact mode, two workspaces, a
   restart, and together with the other mods from
