@@ -115,16 +115,5 @@
         "value": 2
       }
     ]
-  },
-  {
-    "type": "separator",
-    "label": "",
-    "margin": "15px 0 15px 0"
-  },
-  {
-    "type": "checkbox",
-    "property": "svg.context-properties.content.enabled",
-    "label": "Legacy: Allow Context-Fill in Website SVGs (Not Needed for the Toolbar Icons)",
-    "defaultValue": true
   }
 ]
