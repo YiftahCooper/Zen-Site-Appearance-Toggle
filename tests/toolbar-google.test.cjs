@@ -92,3 +92,8 @@ test('recovery menu copies only the current selected retained Google draft on ex
   s.api.stop();oldItem.dispatchEvent(new s.w.Event('command'));assert.equal(s.copies.length,2);
  }finally{s.close();}
 });
+test('right-click menu marks only the current choice (Firefox treats any checked attribute as checked)',async()=>{
+ const s=setup();try{await s.api.choose('dark');const m=s.menu();
+  assert.deepEqual([...m.children].filter(i=>i.id.startsWith('sat-choice-')).map(i=>[i.id,i.hasAttribute('checked')]),[['sat-choice-dark',true],['sat-choice-light',false],['sat-choice-system',false],['sat-choice-inherit',false]]);
+ }finally{s.close();}
+});

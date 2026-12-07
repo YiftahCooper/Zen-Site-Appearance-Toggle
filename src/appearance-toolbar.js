@@ -231,7 +231,7 @@ function startAppearanceToolbar(win){
     for(const [value,label] of [['dark','Dark'],['light','Light'],['system','System'],['inherit','Use browser default']]){
       const item=doc.createXULElement('menuitem');item.id='sat-choice-'+value;
       item.setAttribute('label',label+' — '+scopeNames[ctx.scope]);item.setAttribute('type','radio');item.setAttribute('name','sat-appearance');
-      item.setAttribute('checked',String(controller.choice()===value));item.addEventListener('command',()=>choose(value));menu.appendChild(item);
+      if(controller.choice()===value)item.setAttribute('checked','true');item.addEventListener('command',()=>choose(value));menu.appendChild(item);
     }
     if(typeof siteSetup.pendingGoogleDraft?.(win.gBrowser.selectedTab)==='string'){
       const item=doc.createXULElement('menuitem');item.id='sat-copy-google-draft';item.setAttribute('label','Copy unsent Google search');

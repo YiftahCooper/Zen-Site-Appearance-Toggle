@@ -2,8 +2,9 @@
    Zen Browser — Website Appearance Toggle
    ================================================================ */
 
-/* Hide text label */
-#zen-colorscheme-toggle .toolbarbutton-text {
+/* Hide the text label on toolbars; keep it in the overflow (») menu, where
+   Zen puts the button when the sidebar is too narrow for it */
+#zen-colorscheme-toggle:not([overflowedItem="true"]) .toolbarbutton-text {
   display: none !important;
 }
 
