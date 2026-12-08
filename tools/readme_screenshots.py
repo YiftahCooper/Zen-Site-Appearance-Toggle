@@ -245,8 +245,26 @@ ICON_CHECK = r'''
 '''
 
 
+# Each picture's icon colour next to the real toolbar icon's (fill and fill-opacity),
+# with the settings page selected as a user sees it.
+ICON_COLOURS = r'''
+  const pdoc = window.__satShotTab.linkedBrowser.contentDocument, pw = pdoc.defaultView;
+  gBrowser.selectedTab = window.__satShotTab; await sleep(500);
+  const real = getComputedStyle(B().querySelector('.toolbarbutton-icon'));
+  const want = [real.fill, real.fillOpacity];
+  return {want, tiles: [...pdoc.querySelectorAll('.sat-icon-frame img')].map(i => [i.closest('[data-sat-icon]').dataset.satIcon,
+    pw.getComputedStyle(i).fill, pw.getComputedStyle(i).fillOpacity])};
+'''
+
+
+def colours(js, theme):
+    r = js(ICON_COLOURS)
+    ok = len(r['tiles']) == 6 and all(t[1:] == r['want'] for t in r['tiles'])
+    print(('PASS ' if ok else 'FAIL ') + f'{theme}: every picture uses the toolbar icon colour {r["want"]}', r['tiles'], flush=True)
+
+
 def icons(s, js, full):
-    """1.3.8 icon pictures: each picks the real toolbar icon; picture of the picker, light and dark."""
+    """1.3.8 icon pictures: each picks the real toolbar icon, drawn in its colour; picture of the picker, light and dark."""
     js('await open(arguments[0]); return 1;', FIELD)
     choose(js, 'light')
     js('await open(arguments[0]); return 1;', CRUMB)
@@ -257,8 +275,10 @@ def icons(s, js, full):
         ok = row['same'] and row['checked'] == 'true' and row['tile'] == row['toolbar']
         print(('PASS ' if ok else 'FAIL ') + str(row), flush=True)
     c = res['crop']
+    colours(js, 'light')
     s.grab(SCRATCH / 'icons-light.png', crop=(c['x'], c['y'], c['w'], c['h']))
     js("Services.prefs.setIntPref('ui.systemUsesDarkTheme', 1); await sleep(1500); return 1;")
+    colours(js, 'dark')
     s.grab(SCRATCH / 'icons-dark.png', crop=(c['x'], c['y'], c['w'], c['h']))
     s.grab(OUT / 'settings-icons-dark.png', crop=(c['x'], c['y'], c['w'], c['h']))
     js("Services.prefs.setIntPref('ui.systemUsesDarkTheme', 0); await sleep(1000); gBrowser.removeTab(window.__satShotTab); await sleep(500); return 1;")

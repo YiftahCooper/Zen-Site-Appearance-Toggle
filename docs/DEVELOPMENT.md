@@ -69,7 +69,7 @@ node --test tests/*.test.cjs
 python -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Expect generated-file parity, 234 passing JavaScript checks and 10 passing
+Expect generated-file parity, 235 passing JavaScript checks and 10 passing
 Python helper checks on this revision. They normally finish within seconds.
 Stop on a failure and inspect it before rerunning. These commands do not change
 the mod; after a source edit, run `node tools/build.cjs` deliberately and review
@@ -185,8 +185,12 @@ ZENSHOT_TOOLS=<Zen-Mods>/development/tools python3 tools/readme_screenshots.py
 `python3 tools/readme_screenshots.py icons` is also the check for the icon pictures
 in the settings: it clicks each picture and prints PASS when the toolbar then shows
 the same icon file at the same drawn size (16×16 content box) and the picture is
-marked as chosen. On 8 December 2026 (Zen 1.25.1b, Linux, fresh profile) all six
-passed, in light and dark Zen.
+marked as chosen, and it compares every picture's icon colour (`fill`,
+`fill-opacity`) with the real toolbar icon's in light and in dark Zen. The settings
+copy that colour from the browser window (this mod's button, else any toolbar
+button) and repaint on focus and theme changes. On 8 December 2026 (Zen 1.25.1b,
+Linux, fresh profile) all six pictures passed, and the colours matched in light
+(black at 56%) and dark (white at 56%).
 
 The manual 1.3.5 check on Zen 1.25.1b (7 December 2026, Linux, fresh profiles)
 covered: click and all four right-click choices, per-workspace choices in two

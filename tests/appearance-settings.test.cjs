@@ -92,6 +92,22 @@ test('1.3.8: icon pictures show the current icons, including older per-icon over
  s.close();
 });
 
+test('1.3.8: icon pictures take the toolbar icon colour from the browser window, and repaint when it changes',async()=>{
+ // A browser window whose toolbar button icon is painted #666666 at 0.8.
+ let ink={fill:'rgb(102, 102, 102)',fillOpacity:'0.8'};const icon={},button={querySelector:()=>icon};
+ const browser={document:{getElementById:id=>id==='zen-colorscheme-toggle'?button:null,querySelector:()=>null},getComputedStyle:e=>{assert.equal(e,icon);return ink;}};
+ const s=setup();s.w.Services.wm.getMostRecentWindow=type=>{assert.equal(type,'navigator:browser');return browser;};
+ s.w.__satSettings.stop();s.w.eval(fs.readFileSync(path.join(__dirname,'../src/appearance-settings.js'),'utf8'));
+ const imgs=()=>[...s.w.document.querySelectorAll('.sat-icon-frame img')];
+ assert.equal(imgs().length,6);for(const img of imgs()){assert.equal(img.style.fill,'rgb(102, 102, 102)');assert.equal(img.style.fillOpacity,'0.8');}
+ ink={fill:'rgb(251, 251, 254)',fillOpacity:'1'};s.w.dispatchEvent(new s.w.Event('focus'));await new Promise(r=>setTimeout(r,350));
+ for(const img of imgs())assert.equal(img.style.fill,'rgb(251, 251, 254)');
+ // No browser window: the stylesheet's text colour.
+ s.w.Services.wm.getMostRecentWindow=()=>null;s.w.dispatchEvent(new s.w.Event('focus'));await new Promise(r=>setTimeout(r,350));
+ for(const img of imgs())assert.equal(img.style.fill,'');
+ s.close();
+});
+
 test('private Configure cannot mutate saved appearance or asynchronous native preferences',async()=>{
  const store=policy.emptyStore();store.sites={'domain:example.com':'dark'};
  const s=setup({state:policy.serialize(store).state,privateWindow:true}),doc=s.w.document;

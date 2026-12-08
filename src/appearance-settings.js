@@ -39,7 +39,8 @@
     #sat-settings-panel .sat-icon-choice {display:flex;flex-direction:column;align-items:center;gap:4px;min-width:76px;margin:0;padding:6px 8px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;}
     #sat-settings-panel .sat-icon-choice[aria-checked="true"] {border-color:AccentColor;outline:1px solid AccentColor;background:color-mix(in srgb,AccentColor 12%,transparent);}
     #sat-settings-panel .sat-icon-choice:disabled {cursor:default;opacity:.6;}
-    /* Drawn like the toolbar button: a 16 px icon filled with the text colour. */
+    /* Drawn like the toolbar button: a 16 px icon, filled with the toolbar's own icon
+       colour (copied from the browser window by paintIcons; the text colour until then). */
     #sat-settings-panel .sat-icon-frame {display:grid;place-items:center;width:32px;height:32px;border-radius:6px;background:color-mix(in srgb,currentColor 8%,transparent);}
     #sat-settings-panel .sat-icon-frame img {width:16px;height:16px;-moz-context-properties:fill,fill-opacity;fill:currentColor;fill-opacity:1;}
     @media(max-width:600px) {
@@ -64,6 +65,19 @@
     const [name,set]=value.split(':');
     if(kind==='light')Services.prefs.setIntPref(SAT_PREFIX+'lighticon',name==='sun'?1:0);
     Services.prefs.setIntPref(SAT_PREFIX+'override.'+name,set==='zen'?2:1);
+  }
+  // The toolbar's icon colour, read from the browser window: this mod's button when
+  // it is on a toolbar, else any toolbar button. Null when there is none to read.
+  function toolbarInk(){
+    try{
+      const win=Services.wm?.getMostRecentWindow('navigator:browser'),d=win?.document;if(!d)return null;
+      const icon=d.getElementById('zen-colorscheme-toggle')?.querySelector('.toolbarbutton-icon')||d.querySelector('#nav-bar .toolbarbutton-1 .toolbarbutton-icon');
+      if(!icon)return null;const cs=win.getComputedStyle(icon);return {fill:cs.fill,fillOpacity:cs.fillOpacity};
+    }catch{return null;}
+  }
+  function paintIcons(){
+    if(!icons?.isConnected||stopped)return;const ink=toolbarInk();
+    for(const img of icons.querySelectorAll('.sat-icon-frame img')){img.style.fill=ink?.fill??'';img.style.fillOpacity=ink?.fillOpacity??'';}
   }
   function workspaceLabel(id){
     try{return Services.wm?.getMostRecentWindow('navigator:browser')?.gZenWorkspaces?.getWorkspaceFromId(id)?.name||'Saved workspace ('+id+')';}
@@ -180,6 +194,7 @@
       scope.value=hasWorkspaces&&nativeScope!=='site'?'workspace-site':'site';
       const chosen=currentIcons();
       for(const [kind,group] of Object.entries(iconPickers))for(const button of group.children){const on=button.dataset.satIcon===chosen[kind];button.setAttribute('aria-checked',String(on));button.tabIndex=on?0:-1;}
+      paintIcons();
       try{
         const s=satRead(),selected=groups.value;
         const keys=new Set([...Object.keys(s.sites),...Object.values(s.groups),...Object.values(s.workspaceSites).flatMap(Object.keys)]);
@@ -229,9 +244,14 @@
   }
   const observer=new MutationObserver(mount);observer.observe(doc.documentElement,{childList:true,subtree:true});
   const update=()=>refreshPanel();Services.prefs.addObserver(SAT_PREFIX,update);Services.prefs.addObserver(SAT_PREF,update);
+  // The toolbar's colour follows Zen's theme; repaint when it may have changed.
+  const themePrefs=['browser.theme.','ui.systemUsesDarkTheme','zen.theme.'],repaint=()=>setTimeout(paintIcons,300);
+  const scheme=window.matchMedia?.('(prefers-color-scheme: dark)');scheme?.addEventListener?.('change',repaint);
+  window.addEventListener('focus',repaint);for(const p of themePrefs)Services.prefs.addObserver(p,repaint);
   const api={stop(){
     if(stopped)return;stopped=true;observer.disconnect();
     Services.prefs.removeObserver(SAT_PREFIX,update);Services.prefs.removeObserver(SAT_PREF,update);window.removeEventListener('unload',api.stop);
+    scheme?.removeEventListener?.('change',repaint);window.removeEventListener('focus',repaint);for(const p of themePrefs)Services.prefs.removeObserver(p,repaint);
     for(const [row,snapshot]of nativeRows){
       row.removeEventListener('click',blockPrivate,true);row.removeEventListener('command',blockPrivate,true);
       for(const {control,disabled,attribute}of snapshot.controls){control.disabled=disabled;if(attribute===null)control.removeAttribute('disabled');else control.setAttribute('disabled',attribute);}

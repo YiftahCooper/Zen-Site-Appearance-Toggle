@@ -126,6 +126,8 @@ listed in [CHANGELOG.md](CHANGELOG.md). MIT licence, see [LICENSE](LICENSE).
 ## Install
 
 In [Sine](https://github.com/CosmoCreeper/Sine), turn on **Enable installing JS from
-unofficial sources**, install from `https://github.com/YiftahCooper/Zen-Site-Appearance-Toggle`,
-and restart Zen. It replaces the original mod (same mod ID), so don't install both.
-The settings are behind the gear on the mod's card in Sine Mods.
+unofficial sources** and install from `https://github.com/YiftahCooper/Zen-Site-Appearance-Toggle`.
+It replaces the original mod (same mod ID), so don't install both. The settings are
+behind the gear on the mod's card in **More settings → Sine Mods**. Updating from 1.1.0
+or 1.1.1 needs one restart. More in
+[Zen-Mods: Installation](https://github.com/YiftahCooper/Zen-Mods#installation).
