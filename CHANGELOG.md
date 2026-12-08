@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.3.8 (8 December 2026)
+
+- The settings show the toolbar icons as pictures. Click a picture to choose the
+  icon for Light (Sparkle, Sun, Zen Sparkles, Zen Sun) and for Dark (Moon, Zen Moon).
+  Each picture is the toolbar's own icon at the toolbar's size, painted in the
+  toolbar's own icon colour (copied from the browser window, light or dark). This replaces three settings for the same thing: **Icon Set**, **Light
+  Mode Icon** and the per-icon choices under **Advanced**. Your current icons stay
+  as they are; nothing needs to be set again.
+- Plainer setting names: **Remember Choices** (**Within Each Workspace** or **Across
+  All Workspaces**), **Use Browser Default**, **Host Name**, and **Share Choice With**
+  (**Automatic** or **Nobody (Keep It Separate)**). The Advanced section is now called
+  **Advanced: Site Grouping and Website Setup**.
+- The README is reorganised: features first, then settings, and Install at the end.
+  Install no longer asks for a restart (only an update from 1.1.0 or 1.1.1 needs one)
+  and links the collection's installation steps.
+
 ## 1.3.7 (7 December 2026)
 
 - The "Legacy: Allow Context-Fill in Website SVGs" checkbox is removed from the

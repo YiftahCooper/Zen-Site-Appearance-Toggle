@@ -19,13 +19,13 @@ const SINE='chrome://sine/content/zen-site-appearance-toggle/sine/JS/appearance-
 
 test('Sine loads the Original icons from packaged chrome files',()=>{
   const out=load(SINE);
-  assert.equal(out.ORIG_MOON,'chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/moon.svg?v=1.3.7');
-  assert.equal(out.ORIG_SPARKLE,'chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/sparkle.svg?v=1.3.7');
-  assert.equal(out.ORIG_SUN,'chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/sun.svg?v=1.3.7');
+  assert.equal(out.ORIG_MOON,'chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/moon.svg?v=1.3.8');
+  assert.equal(out.ORIG_SPARKLE,'chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/sparkle.svg?v=1.3.8');
+  assert.equal(out.ORIG_SUN,'chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/sun.svg?v=1.3.8');
   assert.equal(out.getMoonSrc(),out.ORIG_MOON);assert.equal(out.getLightSrc(),out.ORIG_SPARKLE);
 });
 test('fx-autoconfig chrome paths resolve next to the manual script',()=>{
-  assert.equal(load('chrome://userscripts/content/appearance-site-child.mjs').ORIG_MOON,'chrome://userscripts/content/icons/moon.svg?v=1.3.7');
+  assert.equal(load('chrome://userscripts/content/appearance-site-child.mjs').ORIG_MOON,'chrome://userscripts/content/icons/moon.svg?v=1.3.8');
 });
 test('missing, jar-packed or file: icons fall back to the embedded copy',()=>{
   const data=n=>'data:image/svg+xml;utf8,'+encodeURIComponent(svg[n]);

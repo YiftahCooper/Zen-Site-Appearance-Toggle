@@ -235,7 +235,7 @@ function satEnvironment(win,notify){
   const doc=window.document,html='http://www.w3.org/1999/xhtml';
   const {PrivateBrowsingUtils}=ChromeUtils.importESModule('resource://gre/modules/PrivateBrowsingUtils.sys.mjs');
   const privateWindow=PrivateBrowsingUtils.isContentWindowPrivate(window);
-  let panel=null,refreshPanel=()=>{},stopped=false,icons=null,overrides=null,message=null;
+  let panel=null,refreshPanel=()=>{},stopped=false,icons=null,message=null;
   const nativeRows=new Map(),pendingUndo=new Set();
   const el=(tag,text)=>{const e=doc.createElementNS(html,tag);if(text)e.textContent=text;return e;};
   const style=el('style');style.id='sat-settings-style';
@@ -265,13 +265,51 @@ function satEnvironment(win,notify){
     #sat-settings-panel hbox {margin:0 0 7px;}
     #sat-settings-panel button {margin-inline:0;}
     #sat-settings-message:empty {display:none;}
+    #sat-settings-panel .sat-icon-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:8px;}
+    #sat-settings-panel .sat-icon-choices {display:flex;flex-wrap:wrap;gap:6px;}
+    #sat-settings-panel .sat-icon-choice {display:flex;flex-direction:column;align-items:center;gap:4px;min-width:76px;margin:0;padding:6px 8px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;}
+    #sat-settings-panel .sat-icon-choice[aria-checked="true"] {border-color:AccentColor;outline:1px solid AccentColor;background:color-mix(in srgb,AccentColor 12%,transparent);}
+    #sat-settings-panel .sat-icon-choice:disabled {cursor:default;opacity:.6;}
+    /* Drawn like the toolbar button: a 16 px icon, filled with the toolbar's own icon
+       colour (copied from the browser window by paintIcons; the text colour until then). */
+    #sat-settings-panel .sat-icon-frame {display:grid;place-items:center;width:32px;height:32px;border-radius:6px;background:color-mix(in srgb,currentColor 8%,transparent);}
+    #sat-settings-panel .sat-icon-frame img {width:16px;height:16px;-moz-context-properties:fill,fill-opacity;fill:currentColor;fill-opacity:1;}
     @media(max-width:600px) {
-      #sat-settings-panel .sat-choice,#sat-settings-panel .sat-record {grid-template-columns:1fr;gap:4px;}
+      #sat-settings-panel .sat-choice,#sat-settings-panel .sat-record,#sat-settings-panel .sat-icon-row {grid-template-columns:1fr;gap:4px;}
       [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogContent hbox {flex-wrap:wrap;}
       [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogContent menulist {max-width:100%;}
     }
   `;
   doc.head.appendChild(style);
+  // 1.3.8: one picture choice per icon replaces five menus (Icon Set, Light Mode
+  // Icon and three per-icon overrides). The existing preferences stay the store:
+  // a pick writes the icon's own override, which wins over the set, so every
+  // earlier combination still shows and nothing needs migrating.
+  const ICON_FILE=name=>'chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/'+name+'.svg';
+  const ZEN_ICON={moon:'chrome://browser/skin/zen-icons/moon-stars.svg',sparkle:'chrome://browser/skin/zen-icons/sparkles.svg',sun:'chrome://browser/skin/zen-icons/face-sun.svg'};
+  const ICON_NAMES={sparkle:['Sparkle','Zen Sparkles'],sun:['Sun','Zen Sun'],moon:['Moon','Zen Moon']};
+  const intPref=key=>{try{return Services.prefs.getIntPref(SAT_PREFIX+key,0);}catch{return 0;}};
+  const iconSet=name=>{const o=intPref('override.'+name);return o===1?'original':o===2?'zen':intPref('iconset')===1?'zen':'original';};
+  const iconSrc=(name,set)=>set==='zen'?ZEN_ICON[name]:ICON_FILE(name);
+  function currentIcons(){const shape=intPref('lighticon')===1?'sun':'sparkle';return {light:shape+':'+iconSet(shape),dark:'moon:'+iconSet('moon')};}
+  function pickIcon(kind,value){
+    const [name,set]=value.split(':');
+    if(kind==='light')Services.prefs.setIntPref(SAT_PREFIX+'lighticon',name==='sun'?1:0);
+    Services.prefs.setIntPref(SAT_PREFIX+'override.'+name,set==='zen'?2:1);
+  }
+  // The toolbar's icon colour, read from the browser window: this mod's button when
+  // it is on a toolbar, else any toolbar button. Null when there is none to read.
+  function toolbarInk(){
+    try{
+      const win=Services.wm?.getMostRecentWindow('navigator:browser'),d=win?.document;if(!d)return null;
+      const icon=d.getElementById('zen-colorscheme-toggle')?.querySelector('.toolbarbutton-icon')||d.querySelector('#nav-bar .toolbarbutton-1 .toolbarbutton-icon');
+      if(!icon)return null;const cs=win.getComputedStyle(icon);return {fill:cs.fill,fillOpacity:cs.fillOpacity};
+    }catch{return null;}
+  }
+  function paintIcons(){
+    if(!icons?.isConnected||stopped)return;const ink=toolbarInk();
+    for(const img of icons.querySelectorAll('.sat-icon-frame img')){img.style.fill=ink?.fill??'';img.style.fillOpacity=ink?.fillOpacity??'';}
+  }
   function workspaceLabel(id){
     try{return Services.wm?.getMostRecentWindow('navigator:browser')?.gZenWorkspaces?.getWorkspaceFromId(id)?.name||'Saved workspace ('+id+')';}
     catch{return 'Saved workspace ('+id+')';}
@@ -292,10 +330,9 @@ function satEnvironment(win,notify){
       if(row===panel||nativeRows.has(row))continue;
       const controls=[...row.querySelectorAll('menulist,checkbox,input,select,button')];
       nativeRows.set(row,{host,hidden:row.hidden,controls:controls.map(control=>({control,disabled:control.disabled,attribute:control.getAttribute('disabled')}))});
-      const basic=['mod-zensiteappearancetoggle-iconset','mod-zensiteappearancetoggle-lighticon'].includes(row.id);
-      if(basic)icons.appendChild(row);
-      else if(controls.length)overrides.appendChild(row);
-      else row.hidden=true;
+      // Every setting lives in this panel now. A native row (Sine's own text, or
+      // an icon menu from a release before 1.3.8 still cached) stays hidden.
+      row.hidden=true;
       if(privateWindow){
         for(const control of controls){control.disabled=true;control.setAttribute('disabled','true');}
         row.addEventListener('click',blockPrivate,true);row.addEventListener('command',blockPrivate,true);
@@ -316,23 +353,41 @@ function satEnvironment(win,notify){
     }
     const defaultSection=section('Browser Default');
     const defaults=select(defaultSection,'sat-browser-default','Appearance Without a Saved Choice',[[2,'System'],[1,'Light'],[0,'Dark']]);
-    defaultSection.appendChild(el('p','System follows your device. Website setup makes supported websites follow this appearance automatically.'));
+    defaultSection.appendChild(el('p','What websites get until you choose for them. System follows your computer\'s light or dark setting. This is the same setting as Website Appearance in Zen\'s own settings.'));
     const remember=section('Remember Website Choices');
     const hasWorkspaces=Services.appinfo?.name?.toLowerCase().includes('zen');
-    const scope=select(remember,'sat-scope','Save Toolbar Choices',hasWorkspaces?[['workspace-site','Within each workspace'],['site','Share across workspaces']]:[['site','This website']]);
-    remember.appendChild(el('p','The toolbar automatically saves Light or Dark for the website. Right-click for System (follow your device) or Use browser default (remove the saved exception).'));
+    const scope=select(remember,'sat-scope','Remember Choices',hasWorkspaces?[['workspace-site','Within Each Workspace'],['site','Across All Workspaces']]:[['site','For Each Website']]);
+    remember.appendChild(el('p','A click on the button saves Light or Dark for the website. Within each workspace, a website can be Dark in one workspace and Light in another. Each way keeps its own list, so switching back brings your earlier choices back. Right-click the button for System, or to forget the choice.'));
     const savedSection=section('Saved Appearance Choices'),saved=el('div');saved.id='sat-saved-choices';savedSection.appendChild(saved);
     icons=section('Toolbar Icons','sat-toolbar-icons');
-    icons.appendChild(el('p','Sun or Sparkle = Light · Moon = Dark. System follows your device; Use browser default follows the default chosen above.'));
-    const advanced=el('details');advanced.id='sat-advanced-settings';advanced.appendChild(el('summary','Advanced: Site Grouping and Icon Overrides'));panel.appendChild(advanced);
+    icons.appendChild(el('p','The button shows how the website looks now. Each icon below is drawn as the toolbar draws it; click one to use it.'));
+    const iconPickers={};
+    for(const [kind,title,choices] of [['light','Light',['sparkle:original','sun:original','sparkle:zen','sun:zen']],['dark','Dark',['moon:original','moon:zen']]]){
+      const row=el('div'),label=el('span',title+' Icon'),group=el('div');row.className='sat-icon-row';group.className='sat-icon-choices';
+      group.setAttribute('role','radiogroup');group.id='sat-icon-'+kind;label.id=group.id+'-label';group.setAttribute('aria-labelledby',label.id);
+      for(const value of choices){
+        const [name,set]=value.split(':'),button=el('button'),frame=el('span'),img=el('img');
+        button.type='button';button.className='sat-icon-choice';button.dataset.satIcon=value;button.setAttribute('role','radio');
+        frame.className='sat-icon-frame';img.alt='';img.src=iconSrc(name,set);img.addEventListener('error',()=>{frame.hidden=true;},{once:true});
+        frame.appendChild(img);button.append(frame,el('span',ICON_NAMES[name][set==='zen'?1:0]));
+        button.addEventListener('click',guard(()=>pickIcon(kind,value)));group.appendChild(button);
+      }
+      // Arrow keys move between pictures and choose, like any radio group.
+      group.addEventListener('keydown',event=>{
+        const step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[event.key];if(!step)return;
+        const all=[...group.children],next=all[(all.indexOf(event.target)+step+all.length)%all.length];
+        event.preventDefault();next?.focus();next?.click();
+      });
+      row.append(label,group);icons.appendChild(row);iconPickers[kind]=group;
+    }
+    const advanced=el('details');advanced.id='sat-advanced-settings';advanced.appendChild(el('summary','Advanced: Site Grouping and Website Setup'));panel.appendChild(advanced);
     advanced.appendChild(el('h3','Site Grouping'));
-    advanced.appendChild(el('p','Grouping uses domain names and bundled host aliases; it does not learn from browsing. Add an exact hostname rule to join a known group or keep it separate. Rules apply across workspaces.'));
-    const row=el('label','Exact Hostname'),hostname=el('input');row.className='sat-choice';hostname.id='sat-group-host';hostname.type='text';hostname.placeholder='shop.example.com';row.appendChild(hostname);advanced.appendChild(row);
-    const groups=select(advanced,'sat-group-target','Group',[['automatic','Automatic'],['independent','Keep hostname separate']]);
+    advanced.appendChild(el('p','A choice covers a whole website: its domain, plus a built-in list of hosts that belong together (Google Search and Google Images, for example). Here you can make one exact host name share another website\'s choice, or keep it apart from its domain. Rules apply in every workspace.'));
+    const row=el('label','Host Name'),hostname=el('input');row.className='sat-choice';hostname.id='sat-group-host';hostname.type='text';hostname.placeholder='shop.example.com';row.appendChild(hostname);advanced.appendChild(row);
+    const groups=select(advanced,'sat-group-target','Share Choice With',[['automatic','Automatic'],['independent','Nobody (Keep It Separate)']]);
     const preview=el('p');preview.id='sat-group-preview';advanced.appendChild(preview);
     const button=el('button','Apply grouping');button.type='button';button.id='sat-group-apply';advanced.appendChild(button);
     const existing=el('ul');existing.id='sat-saved-groups';advanced.appendChild(existing);
-    overrides=el('section');overrides.className='sat-section';overrides.id='sat-icon-overrides';overrides.appendChild(el('h3','Individual Icon Overrides'));advanced.appendChild(overrides);
     const websiteSetup=el('details');websiteSetup.id='sat-website-setup';websiteSetup.appendChild(el('summary','Website Setup'));
     const setupRecords=el('div');websiteSetup.appendChild(setupRecords);advanced.appendChild(websiteSetup);
     message=el('p');message.id='sat-settings-message';message.setAttribute('role','status');panel.appendChild(message);
@@ -357,7 +412,7 @@ function satEnvironment(win,notify){
         remove.addEventListener('click',guard(()=>{satWrite(AppearancePolicy.setChoice(satRead(),context,'inherit'));}));row.appendChild(remove);
       }else{
         const input=el('select');input.setAttribute('aria-label',title+' appearance');input.disabled=privateWindow;
-        for(const [key,text]of [['inherit','Use browser default'],['light','Light'],['dark','Dark'],['system','System']]){const o=el('option',text);o.value=key;input.appendChild(o);}
+        for(const [key,text]of [['inherit','Use Browser Default'],['light','Light'],['dark','Dark'],['system','System']]){const o=el('option',text);o.value=key;input.appendChild(o);}
         input.value=value;input.addEventListener('change',guard(()=>satWrite(AppearancePolicy.setChoice(satRead(),context,input.value))));row.appendChild(input);
       }
       saved.appendChild(row);
@@ -368,6 +423,9 @@ function satEnvironment(win,notify){
       defaults.value=String(nativeDefault===0||nativeDefault===1?nativeDefault:2);
       const nativeScope=Services.prefs.getStringPref(SAT_PREFIX+'scope','workspace-site');
       scope.value=hasWorkspaces&&nativeScope!=='site'?'workspace-site':'site';
+      const chosen=currentIcons();
+      for(const [kind,group] of Object.entries(iconPickers))for(const button of group.children){const on=button.dataset.satIcon===chosen[kind];button.setAttribute('aria-checked',String(on));button.tabIndex=on?0:-1;}
+      paintIcons();
       try{
         const s=satRead(),selected=groups.value;
         const keys=new Set([...Object.keys(s.sites),...Object.values(s.groups),...Object.values(s.workspaceSites).flatMap(Object.keys)]);
@@ -380,7 +438,7 @@ function satEnvironment(win,notify){
         for(const [siteKey,value]of Object.entries(s.sites))record({scope:'site',siteKey},siteKey.replace(/^[^:]+:/,'')+' · Shared across workspaces'+(scope.value==='site'?'':' (inactive in this mode)'),value);
         for(const [workspaceId,choices]of Object.entries(s.workspaceSites))for(const [siteKey,value]of Object.entries(choices))record({scope:'workspace-site',workspaceId,siteKey},workspaceLabel(workspaceId)+' · '+siteKey.replace(/^[^:]+:/,'')+(scope.value==='workspace-site'?'':' (inactive in this mode)'),value);
         for(const [workspaceId,value]of Object.entries(s.workspaces))record({scope:'workspace',workspaceId},workspaceLabel(workspaceId)+' · '+label(value)+' · Legacy whole-workspace choice (inactive)',value,true);
-        if(!saved.childElementCount){const empty=el('p','No saved choices. Toggle the toolbar on a website to remember its appearance.');empty.className='sat-muted';saved.appendChild(empty);}
+        if(!saved.childElementCount){const empty=el('p','No saved choices yet. Click the button on a website to save one.');empty.className='sat-muted';saved.appendChild(empty);}
         setupRecords.replaceChildren();
         const runtime=setupRuntime();
         if(!runtime)setupRecords.appendChild(el('p','Reopen a normal browser window to view and undo website setup.'));
@@ -417,9 +475,14 @@ function satEnvironment(win,notify){
   }
   const observer=new MutationObserver(mount);observer.observe(doc.documentElement,{childList:true,subtree:true});
   const update=()=>refreshPanel();Services.prefs.addObserver(SAT_PREFIX,update);Services.prefs.addObserver(SAT_PREF,update);
+  // The toolbar's colour follows Zen's theme; repaint when it may have changed.
+  const themePrefs=['browser.theme.','ui.systemUsesDarkTheme','zen.theme.'],repaint=()=>setTimeout(paintIcons,300);
+  const scheme=window.matchMedia?.('(prefers-color-scheme: dark)');scheme?.addEventListener?.('change',repaint);
+  window.addEventListener('focus',repaint);for(const p of themePrefs)Services.prefs.addObserver(p,repaint);
   const api={stop(){
     if(stopped)return;stopped=true;observer.disconnect();
     Services.prefs.removeObserver(SAT_PREFIX,update);Services.prefs.removeObserver(SAT_PREF,update);window.removeEventListener('unload',api.stop);
+    scheme?.removeEventListener?.('change',repaint);window.removeEventListener('focus',repaint);for(const p of themePrefs)Services.prefs.removeObserver(p,repaint);
     for(const [row,snapshot]of nativeRows){
       row.removeEventListener('click',blockPrivate,true);row.removeEventListener('command',blockPrivate,true);
       for(const {control,disabled,attribute}of snapshot.controls){control.disabled=disabled;if(attribute===null)control.removeAttribute('disabled');else control.setAttribute('disabled',attribute);}

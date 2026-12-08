@@ -65,19 +65,47 @@ test('saved appearance edits address exact scope and retain unrelated site and w
  const a=s.w.document.querySelector('[data-sat-scope="workspace-site"][data-sat-workspace="A"] select');assert.ok(a,'workspace saved record editable');
  a.value='inherit';a.dispatchEvent(new s.w.Event('change',{bubbles:true}));
  assert.equal(s.w.satRead().workspaceSites.A['domain:example.com'],undefined);assert.equal(s.w.satRead().workspaceSites.B['domain:example.com'],'system');
- assert.equal(s.w.document.querySelectorAll('img').length,0);assert.match(s.w.document.getElementById('sat-saved-choices').textContent,/<img>/);s.close();
+ assert.equal(s.w.document.querySelectorAll('#sat-saved-choices img').length,0);assert.match(s.w.document.getElementById('sat-saved-choices').textContent,/<img>/);s.close();
 });
 
-test('asynchronous native controls stay functional, fold overrides, and restore original order on stop',async()=>{
+test('1.3.8: native rows stay hidden (every setting is in the panel) and come back in order on stop',async()=>{
  const s=setup(),doc=s.w.document,host=doc.querySelector('.sineItemPreferenceDialogContent');
- const ids=['mod-zensiteappearancetoggle-iconset','mod-zensiteappearancetoggle-lighticon','mod-zensiteappearancetoggle-override-moon','mod-zensiteappearancetoggle-override-sparkle','mod-zensiteappearancetoggle-override-sun','svg-context-properties-content-enabled'];
- const rows=ids.map(id=>{const r=doc.createElement('hbox');r.id=id;const control=doc.createElement(id.startsWith('svg')?'checkbox':'menulist');r.append(control);host.append(r);return r;});
- let commands=0;rows[2].firstChild.addEventListener('command',()=>commands++);
+ const ids=['mod-zensiteappearancetoggle-iconset','mod-zensiteappearancetoggle-override-moon','sat-text'];
+ const rows=ids.map(id=>{const r=doc.createElement('hbox');r.id=id;if(id!=='sat-text')r.append(doc.createElement('menulist'));host.append(r);return r;});
  await new Promise(resolve=>setTimeout(resolve,0));
- assert.ok(rows[0].closest('#sat-toolbar-icons'),'basic icon row remains visible');
- assert.ok(rows[2].closest('details'),'override folded into advanced');assert.equal(rows[2].closest('details').open,false);
- rows[2].firstChild.dispatchEvent(new s.w.Event('command'));assert.equal(commands,1);
- s.w.__satSettings.stop();assert.deepEqual([...host.children],rows);assert.equal(doc.getElementById('sat-settings-style'),null);s.close();
+ for(const row of rows)assert.equal(row.hidden,true,row.id);
+ s.w.__satSettings.stop();assert.deepEqual([...host.children],rows);for(const row of rows)assert.equal(row.hidden,false);assert.equal(doc.getElementById('sat-settings-style'),null);s.close();
+});
+
+test('1.3.8: icon pictures show the current icons, including older per-icon overrides, and a click saves at once',()=>{
+ const s=setup(),doc=s.w.document,P='mod.zensiteappearancetoggle.';
+ const checked=kind=>[...doc.querySelectorAll('#sat-icon-'+kind+' [aria-checked="true"]')].map(b=>b.dataset.satIcon);
+ assert.deepEqual(checked('light'),['sparkle:original']);assert.deepEqual(checked('dark'),['moon:original']);assert.equal(s.writes,0,'opening writes nothing');
+ const srcs=[...doc.querySelectorAll('.sat-icon-frame img')].map(i=>i.getAttribute('src'));
+ assert.deepEqual(srcs,['chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/sparkle.svg','chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/sun.svg','chrome://browser/skin/zen-icons/sparkles.svg','chrome://browser/skin/zen-icons/face-sun.svg','chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/moon.svg','chrome://browser/skin/zen-icons/moon-stars.svg']);
+ // Zen set with an Original sun override and the sun chosen (a 1.3.7 combination).
+ s.write(P+'iconset',1);s.write(P+'lighticon',1);s.write(P+'override.sun',1);
+ assert.deepEqual(checked('light'),['sun:original']);assert.deepEqual(checked('dark'),['moon:zen']);
+ doc.querySelector('[data-sat-icon="sparkle:zen"]').click();assert.equal(s.prefs.get(P+'lighticon'),0);assert.equal(s.prefs.get(P+'override.sparkle'),2);assert.deepEqual(checked('light'),['sparkle:zen']);
+ doc.querySelector('[data-sat-icon="moon:original"]').click();assert.equal(s.prefs.get(P+'override.moon'),1);assert.deepEqual(checked('dark'),['moon:original']);
+ const group=doc.getElementById('sat-icon-dark');doc.querySelector('[data-sat-icon="moon:original"]').dispatchEvent(new s.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));assert.equal(s.prefs.get(P+'override.moon'),2,'arrow keys choose');
+ s.close();
+});
+
+test('1.3.8: icon pictures take the toolbar icon colour from the browser window, and repaint when it changes',async()=>{
+ // A browser window whose toolbar button icon is painted #666666 at 0.8.
+ let ink={fill:'rgb(102, 102, 102)',fillOpacity:'0.8'};const icon={},button={querySelector:()=>icon};
+ const browser={document:{getElementById:id=>id==='zen-colorscheme-toggle'?button:null,querySelector:()=>null},getComputedStyle:e=>{assert.equal(e,icon);return ink;}};
+ const s=setup();s.w.Services.wm.getMostRecentWindow=type=>{assert.equal(type,'navigator:browser');return browser;};
+ s.w.__satSettings.stop();s.w.eval(fs.readFileSync(path.join(__dirname,'../src/appearance-settings.js'),'utf8'));
+ const imgs=()=>[...s.w.document.querySelectorAll('.sat-icon-frame img')];
+ assert.equal(imgs().length,6);for(const img of imgs()){assert.equal(img.style.fill,'rgb(102, 102, 102)');assert.equal(img.style.fillOpacity,'0.8');}
+ ink={fill:'rgb(251, 251, 254)',fillOpacity:'1'};s.w.dispatchEvent(new s.w.Event('focus'));await new Promise(r=>setTimeout(r,350));
+ for(const img of imgs())assert.equal(img.style.fill,'rgb(251, 251, 254)');
+ // No browser window: the stylesheet's text colour.
+ s.w.Services.wm.getMostRecentWindow=()=>null;s.w.dispatchEvent(new s.w.Event('focus'));await new Promise(r=>setTimeout(r,350));
+ for(const img of imgs())assert.equal(img.style.fill,'');
+ s.close();
 });
 
 test('private Configure cannot mutate saved appearance or asynchronous native preferences',async()=>{
@@ -109,7 +137,7 @@ test('scope changes preserve saved choices and grouping changes use real policy'
 });
 test('bad grouping input reports error without writing or interpreting HTML',()=>{
  const s=setup();s.change('sat-group-host','<img src=x onerror=alert(1)>');s.change('sat-group-target','independent');s.click('sat-group-apply');
- assert.equal(s.writes,0);assert.match(s.w.document.getElementById('sat-settings-message').textContent,/hostname|Invalid/);assert.equal(s.w.document.querySelectorAll('img').length,0);s.close();
+ assert.equal(s.writes,0);assert.match(s.w.document.getElementById('sat-settings-message').textContent,/hostname|Invalid/);assert.equal(s.w.document.querySelectorAll('img:not(.sat-icon-frame img)').length,0);s.close();
 });
 test('cleanup stops preference reactions and removes only SAT controls',()=>{
  const s=setup();assert.ok(s.w.__satSettings);s.w.__satSettings.stop();assert.equal(s.w.document.getElementById('sat-settings-panel'),null);assert.ok(s.w.document.querySelector('[mod-id]'));s.close();
