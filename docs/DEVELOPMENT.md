@@ -6,7 +6,10 @@ verification results. Browser profiles, cookies, local captures, recordings and
 old build directories are not prerequisites. Do not copy a user's browser
 profile to reproduce a bug.
 
-The runtime is version 1.3.7 (the SVG context-fill checkbox removed); 1.3.6 put the
+The runtime is version 1.3.8 (the toolbar icons are chosen by clicking their
+pictures in the settings, which now hide all of Sine's own rows; the picker writes
+the same `lighticon` and `override.<name>` preferences as before, so there is no
+migration). 1.3.7 removed the SVG context-fill checkbox; 1.3.6 put the
 setting labels in Title Case. 1.3.5 fixed the right-click menu marking every
 choice as selected and the unlabelled button in Zen's overflow menu; 1.3.4 moved
 the Original icons into packaged files, and 1.3.3 made tab notifications update
@@ -66,7 +69,7 @@ node --test tests/*.test.cjs
 python -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Expect generated-file parity, 233 passing JavaScript checks and 10 passing
+Expect generated-file parity, 234 passing JavaScript checks and 10 passing
 Python helper checks on this revision. They normally finish within seconds.
 Stop on a failure and inspect it before rerunning. These commands do not change
 the mod; after a source edit, run `node tools/build.cjs` deliberately and review
@@ -178,6 +181,12 @@ so no real browsing appears. Linux or WSL only:
 ```bash
 ZENSHOT_TOOLS=<Zen-Mods>/development/tools python3 tools/readme_screenshots.py
 ```
+
+`python3 tools/readme_screenshots.py icons` is also the check for the icon pictures
+in the settings: it clicks each picture and prints PASS when the toolbar then shows
+the same icon file at the same drawn size (16×16 content box) and the picture is
+marked as chosen. On 8 December 2026 (Zen 1.25.1b, Linux, fresh profile) all six
+passed, in light and dark Zen.
 
 The manual 1.3.5 check on Zen 1.25.1b (7 December 2026, Linux, fresh profiles)
 covered: click and all four right-click choices, per-workspace choices in two
