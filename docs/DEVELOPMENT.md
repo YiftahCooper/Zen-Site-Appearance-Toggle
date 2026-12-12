@@ -6,6 +6,11 @@ verification results. Browser profiles, cookies, local captures, recordings and
 old build directories are not prerequisites. Do not copy a user's browser
 profile to reproduce a bug.
 
+Version 1.3.10 keeps website setup errors on the matching tab and address,
+including Google's own repaint URL. A retained search is still available
+by explicit right-click command when the tab no longer has a supported URL.
+The Linux recovery checks use synthetic pages and simulated Google replies.
+
 Version 1.3.9 closes the right-click menu when the selected tab, URL, workspace
 or scope changes. Commands recheck the target before applying a choice or
 copying a retained search. In 1.3.8 the toolbar icons are chosen by clicking their

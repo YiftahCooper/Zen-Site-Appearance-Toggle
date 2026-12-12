@@ -68,6 +68,21 @@ test('saved appearance edits address exact scope and retain unrelated site and w
  assert.equal(s.w.document.querySelectorAll('#sat-saved-choices img').length,0);assert.match(s.w.document.getElementById('sat-saved-choices').textContent,/<img>/);s.close();
 });
 
+test('editing a saved choice keeps focus on that record, then a neighbour or the scope when forgotten',()=>{
+ const store=policy.emptyStore();store.workspaceSites={A:{'domain:example.com':'light'},B:{'domain:example.com':'dark'}};
+ const s=setup({state:policy.serialize(store).state}),doc=s.w.document;
+ const row=id=>doc.querySelector('[data-sat-workspace="'+id+'"] select');
+ const change=value=>{doc.activeElement.value=value;doc.activeElement.dispatchEvent(new s.w.Event('change',{bubbles:true}));};
+ try{
+  row('B').focus();change('system');assert.equal(doc.activeElement,row('B'));
+  const updated=s.w.satRead();updated.sites['domain:example.com']='light';s.w.satWrite(updated);
+  assert.equal(doc.activeElement,row('B'),'another record was added above the focused choice');
+  change('inherit');assert.equal(doc.activeElement,row('A'));
+  change('inherit');assert.equal(doc.activeElement,doc.querySelector('[data-sat-scope="site"] select'));
+  change('inherit');assert.equal(doc.activeElement,doc.getElementById('sat-scope'));
+ }finally{s.close();}
+});
+
 test('1.3.8: native rows stay hidden (every setting is in the panel) and come back in order on stop',async()=>{
  const s=setup(),doc=s.w.document,host=doc.querySelector('.sineItemPreferenceDialogContent');
  const ids=['mod-zensiteappearancetoggle-iconset','mod-zensiteappearancetoggle-override-moon','sat-text'];
@@ -90,6 +105,19 @@ test('1.3.8: icon pictures show the current icons, including older per-icon over
  doc.querySelector('[data-sat-icon="moon:original"]').click();assert.equal(s.prefs.get(P+'override.moon'),1);assert.deepEqual(checked('dark'),['moon:original']);
  const group=doc.getElementById('sat-icon-dark');doc.querySelector('[data-sat-icon="moon:original"]').dispatchEvent(new s.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));assert.equal(s.prefs.get(P+'override.moon'),2,'arrow keys choose');
  s.close();
+});
+
+test('horizontal arrows follow the icon row in both directions, vertical arrows keep their order',()=>{
+ const s=setup(),doc=s.w.document,group=doc.getElementById('sat-icon-light');
+ function move(key,icon){
+  doc.activeElement.dispatchEvent(new s.w.KeyboardEvent('keydown',{key,bubbles:true}));
+  assert.equal(doc.activeElement.dataset.satIcon,icon);assert.equal(doc.activeElement.getAttribute('aria-checked'),'true');
+ }
+ try{
+  group.firstElementChild.focus();move('ArrowRight','sun:original');
+  doc.documentElement.dir='rtl';move('ArrowLeft','sparkle:zen');move('ArrowRight','sun:original');
+  move('ArrowDown','sparkle:zen');move('ArrowUp','sun:original');
+ }finally{s.close();}
 });
 
 test('1.3.8: icon pictures take the toolbar icon colour from the browser window, and repaint when it changes',async()=>{
@@ -138,6 +166,17 @@ test('scope changes preserve saved choices and grouping changes use real policy'
 test('bad grouping input reports error without writing or interpreting HTML',()=>{
  const s=setup();s.change('sat-group-host','<img src=x onerror=alert(1)>');s.change('sat-group-target','independent');s.click('sat-group-apply');
  assert.equal(s.writes,0);assert.match(s.w.document.getElementById('sat-settings-message').textContent,/hostname|Invalid/);assert.equal(s.w.document.querySelectorAll('img:not(.sat-icon-frame img)').length,0);s.close();
+});
+test('fixing or clearing a pasted URL replaces the stale grouping error and preview without saving',()=>{
+ const s=setup(),doc=s.w.document,host=doc.getElementById('sat-group-host');
+ const type=value=>{host.value=value;host.dispatchEvent(new s.w.Event('input',{bubbles:true}));};
+ const preview=()=>doc.getElementById('sat-group-preview').textContent,message=()=>doc.getElementById('sat-settings-message').textContent;
+ try{
+  s.change('sat-group-target','independent');type('shop.example.com');assert.match(preview(),/shop\.example\.com/);
+  type('https://shop.example.com/cart');s.click('sat-group-apply');assert.match(message(),/hostname/i);assert.doesNotMatch(preview(),/Group:/);
+  type('news.example.com');assert.match(preview(),/news\.example\.com/);assert.equal(message(),'');
+  type('*.example.com');type('');assert.equal(message(),'');assert.match(preview(),/Enter a hostname/);assert.equal(s.writes,0);
+ }finally{s.close();}
 });
 test('cleanup stops preference reactions and removes only SAT controls',()=>{
  const s=setup();assert.ok(s.w.__satSettings);s.w.__satSettings.stop();assert.equal(s.w.document.getElementById('sat-settings-panel'),null);assert.ok(s.w.document.querySelector('[mod-id]'));s.close();

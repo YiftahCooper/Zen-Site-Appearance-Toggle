@@ -34,7 +34,7 @@ function startSiteSetup(win){
     }
     // General pages receive only the read-only appearance operation. The child
     // keeps all website-setting operations behind the original service gates.
-    ChromeUtils.registerWindowActor(ACTOR,{child:{esModuleURI:uri+'?v=1.3.9'},matches:['http://*/*','https://*/*'],remoteTypes:['web'],safeForUntrustedWebProcess:true,allFrames:false});
+    ChromeUtils.registerWindowActor(ACTOR,{child:{esModuleURI:uri+'?v=1.3.10'},matches:['http://*/*','https://*/*'],remoteTypes:['web'],safeForUntrustedWebProcess:true,allFrames:false});
     registry.registered=true;
   }
   async function ready(tab,expected,previous=null){
@@ -179,6 +179,7 @@ function startSiteSetup(win){
       release();
       if(!matchesGoogle(sample,dark))throw Error('Google did not render the requested appearance; its saved SAT choice has been retained');
       }catch(e){
+        e.satGoogleAttemptedHref=url.href;
         if(attemptedDocument&&tab.linkedBrowser.browsingContext?.currentWindowGlobal===attemptedDocument)e.satGoogleAttemptedDocument=attemptedDocument;
         if(drafts.get(tab)===retained){draft.failed=true;if(retained.some(d=>d!==draft&&d.failed&&d.snapshot.searchInput?.value===snapshot.searchInput?.value))release();if(snapshot.searchInput)e.message+='; unsent Search text is available from the SAT right-click menu';}
         throw e;

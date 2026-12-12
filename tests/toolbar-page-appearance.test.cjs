@@ -26,7 +26,7 @@ function fixture(){
  };
  w.startSiteSetup=()=>({context:()=>null,observeAppearance:async t=>{reads++;return hook?hook(t):siteAppearanceAction(t.page.window.document,{operation:'page-appearance'});},watchAppearance,stop(){}});
  w.SAT_VARIANT='sine';w.getMoonSrc=()=> 'moon';w.getLightSrc=()=> 'light';
- w.CustomizableUI={windows:new Set([w]),AREA_NAVBAR:'navbar',getWidget:()=>null,createWidget:config=>{const btn=d.createElement('button');btn.id=config.id;btn.innerHTML='<img class="toolbarbutton-icon">';d.body.append(btn);},destroyWidget(){}};
+ w.CustomizableUI={windows:new Set([w]),AREA_NAVBAR:'navbar',getWidget:()=>null,createWidget:config=>{const btn=d.createElement('button');btn.id=config.id;btn.innerHTML='<img class="toolbarbutton-icon">';btn.addEventListener('command',config.onCommand);d.body.append(btn);},destroyWidget(){}};
  // Settle samples run 50x sooner. The 10 s fallback poll is captured and
  // only runs when a test calls poll(), so every other sample has a cause.
  const timeout=w.setTimeout.bind(w);w.setTimeout=(fn,ms=0,...args)=>timeout(fn,ms>=100?Math.ceil(ms/50):ms,...args);
@@ -43,6 +43,26 @@ test('website own theme changes update the icon and action without changing SAT 
 });
 test('a toolbar click requests the opposite of the rendered theme',async()=>{
  const s=fixture();try{await wait();await s.api.toggle();assert.equal(s.first.linkedBrowser.browsingContext.prefersColorSchemeOverride,'dark');assert.equal(s.writes,1);}finally{s.close();}
+});
+test('internal pages offer no unusable choice and leave the toolbar ready on other sites',async()=>{
+ const s=fixture(),btn=s.w.document.getElementById('zen-colorscheme-toggle');
+ try{
+  const internal=s.add();internal.linkedBrowser.currentURI.spec='about:preferences';s.select(internal);
+  assert.equal(btn.disabled,true);assert.doesNotMatch(s.tooltip(),/^Switch/);
+  await s.api.toggle();assert.equal(s.writes,0);
+  s.select(s.first);assert.equal(btn.disabled,false);assert.match(s.tooltip(),/^Switch/);assert.equal(btn.getAttribute('aria-label'),s.tooltip());
+  s.select(internal);internal.linkedBrowser.currentURI.spec='https://example.org/';s.change();
+  assert.equal(btn.disabled,false);assert.match(s.tooltip(),/example\.org/);await s.api.toggle();assert.equal(s.writes,1);
+ }finally{s.close();}
+});
+test('the overflow command asks Zen to close the panel before disabling the button for sampling',async()=>{
+ const s=fixture(),d=s.w.document,btn=d.getElementById('zen-colorscheme-toggle'),panel=d.createElement('panel');
+ try{
+  d.body.append(panel);panel.append(btn);btn.setAttribute('overflowedItem','true');
+  let closed=false;s.w.CustomizableUI.hidePanelForNode=node=>{closed=node===btn&&!node.disabled;};
+  btn.dispatchEvent(new s.w.Event('command'));assert.equal(closed,true);
+  await wait();assert.equal(s.writes,1);assert.equal(btn.disabled,false);
+ }finally{s.close();}
 });
 test('delayed page results cannot overwrite another tab or a replacement document',async()=>{
  const s=fixture();try{await wait();let finish;s.hook(t=>t===s.first?new Promise(r=>finish=r):Promise.resolve({theme:'dark'}));s.first.linkedBrowser.browsingContext.currentWindowGlobal={};s.change();await wait();s.select(s.second);finish({theme:'light'});await wait();assert.equal(s.icon(),'moon');assert.match(s.tooltip(),/to Light/);

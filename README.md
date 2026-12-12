@@ -6,7 +6,7 @@ choice for the website. The rest of the web keeps following your normal setting.
 
 ![The same recipe website twice. Left: Light, and the button at the top of Zen's sidebar shows a sparkle. Right: Dark, and the button shows a moon.](images/light-and-dark.png)
 
-*Version 1.3.9. A mod for [Zen Browser](https://zen-browser.app/), maintained by
+*Version 1.3.10. A mod for [Zen Browser](https://zen-browser.app/), maintained by
 YiftahCooper as a fork of
 [Zen Site Appearance Toggle by ravenothere](https://github.com/ravenothere/Zen-Site-Appearance-Toggle).*
 
@@ -91,13 +91,16 @@ To change the settings, open them from a normal (not private) Zen window.
 
 Choices are saved in Zen's own settings on your computer. The mod never needs your
 browsing history or page titles. On Google and Gemini it changes only their theme
-setting, as described above. When that reloads a Google page where you had typed a
-search but not sent it, the mod keeps the typed words in memory for a moment and puts
-them back after the reload; they are never saved
-([details](docs/DETAILS.md#google-and-gemini)).
+setting, as described above. If Google reloads during a theme change, the mod
+tries to put back any search you were still typing. If it can't, right-click
+the button in that tab and choose **Copy unsent Google search** before you
+close the tab. The mod keeps that text in memory and only copies it when you
+ask. [How this works](docs/DETAILS.md#google-and-gemini).
 
 ## Limits and problems
 
+- The button is unavailable on pages such as Zen's own settings. If a Google
+  search still needs to be recovered in that tab, you can still right-click to copy it.
 - **Some websites ignore it.** A website with its own theme switch, set to Light or
   Dark, overrides the browser. Set that switch to "System" or "Device default". A
   website with only one design can't change: in December 2026 bbc.com, BBC News, BBC

@@ -84,6 +84,26 @@ function startAppearanceToolbar(win){
   function visibility(){if(!doc.hidden){samplePage(true);refresh();}}
   const googleTouched=new WeakMap();let googleTimer=null;
   const scopeNames={workspace:'this workspace',site:'this website','workspace-site':'this website in this workspace'};
+  const canChoose=ctx=>!!ctx.siteKey&&(ctx.scope==='site'||!!ctx.workspaceId);
+  const hasDraft=()=>typeof siteSetup.pendingGoogleDraft?.(win.gBrowser.selectedTab)==='string';
+  // A setup failure belongs to the page that triggered it. A different tab
+  // may already be selected by the time the website responds.
+  let setupError=null;
+  function reportSetupError(tab,ctx,error){
+    if(!alive||tab!==win.gBrowser.selectedTab)return;
+    const current=siteSetup.context(tab);
+    if(!current||current.id!==ctx.id)return;
+    // A Google repaint changes the address itself. A new search in the
+    // same account is a different page and must not inherit the error.
+    if(current.href!==ctx.href&&current.href!==error.satGoogleAttemptedHref)return;
+    setupError={tab:new WeakRef(tab),href:current.href,message:error.message};
+    win.__satError=error.message;
+  }
+  function clearStaleError(tab){
+    if(!setupError||tab&&tab===setupError.tab.deref()&&tab.linkedBrowser?.currentURI?.spec===setupError.href)return;
+    if(win.__satError===setupError.message)delete win.__satError;
+    setupError=null;
+  }
   function googleTarget(tab){
     if(!tab||tab!==win.gBrowser.selectedTab||!tab.isConnected||tab.closing||tab.hasAttribute('pending'))return null;
     const browser=tab.linkedBrowser;
@@ -145,7 +165,7 @@ function startAppearanceToolbar(win){
         }
         if(alive)delete win.__satError;
       }
-      catch(e){if(alive)win.__satError=e.message;}
+      catch(e){reportSetupError(tab,current.ctx,e);}
       finally{busy=false;if(alive)refresh();}
     },0);
   }
@@ -162,6 +182,7 @@ function startAppearanceToolbar(win){
   const setAttribute=(element,name,value)=>{if(element.getAttribute(name)!==value)element.setAttribute(name,value);};
   function refresh(){
     if(!alive||!controller)return;
+    clearStaleError(win.gBrowser.selectedTab);
     if(menuMatches&&!menuMatches()){
       const stale=menu;menuMatches=null;menu=null;
       stale.hidePopup?.();stale.remove();
@@ -175,12 +196,15 @@ function startAppearanceToolbar(win){
     const btn=doc.getElementById(ID);if(!btn)return;
     try{
       const theme=visibleTheme(target),requestedDark=controller.effectiveDark(),dark=theme?theme==='dark':requestedDark,ctx=controller.currentContext();
-      const recovery=typeof siteSetup.pendingGoogleDraft?.(win.gBrowser.selectedTab)==='string'?' Right-click to copy the unsent Google search.':'';
+      const recovery=hasDraft()?' Right-click to copy the unsent Google search.':'';
       const detection=theme?(dark!==requestedDark?` (page remains ${dark?'Dark':'Light'}; ${requestedDark?'Dark':'Light'} requested)`:''):' (page theme not detected; using the requested appearance)';
-      const text=busy?'Applying this website’s appearance…':win.__satError?'Appearance unavailable: '+win.__satError+recovery:`Switch ${scopeNames[ctx.scope]} to ${dark?'Light':'Dark'}${ctx.site?' — '+ctx.site.label:''}${detection}`;
+      const available=canChoose(ctx),disabled=busy||!available&&!recovery;
+      const text=(busy?'Applying this website’s appearance…':
+        !available?'Website appearance is unavailable on this page or in this workspace.':
+        win.__satError?'Appearance unavailable: '+win.__satError:`Switch ${scopeNames[ctx.scope]} to ${dark?'Light':'Dark'}${ctx.site?' — '+ctx.site.label:''}${detection}`)+recovery;
       setAttribute(btn,'tooltiptext',text);setAttribute(btn,'aria-label',text);
       setAttribute(btn,'data-sat-page-theme',theme||'unknown');
-      if(btn.disabled!==busy)btn.disabled=busy;
+      if(btn.disabled!==disabled)btn.disabled=disabled;
       const light=SAT_VARIANT==='sun'?ORIG_SUN:SAT_VARIANT==='sparkle'?ORIG_SPARKLE:getLightSrc();
       const src=dark?(SAT_VARIANT==='sine'?getMoonSrc():ORIG_MOON):light;
       const img=btn.querySelector('.toolbarbutton-icon');if(img)setAttribute(img,'src',src);
@@ -193,11 +217,12 @@ function startAppearanceToolbar(win){
   }
   function choose(value,toggling=false){
     if(busy||!alive)return;
+    const original=controller.currentContext();
+    if(!canChoose(original))return;
     const tab=win.gBrowser.selectedTab,ctx=siteSetup.context(tab);
     if(!ctx||value==='inherit'&&!googleTarget(tab)){
       try{controller.choose(value);delete win.__satError;refresh();}catch(e){win.__satError=e.message;refresh();}return;
     }
-    const original=controller.currentContext();
     busy=true;refresh();
     return (async()=>{
       try{
@@ -213,7 +238,7 @@ function startAppearanceToolbar(win){
         if(!matchesChoiceContext(original))throw Error('Appearance settings changed. Choose the appearance again.');
         controller.choose(value);delete win.__satError;
         await repaintGoogle(tab,ctx,controller.effectiveDark(),true);
-      }catch(e){if(alive)win.__satError=e.message;}
+      }catch(e){reportSetupError(tab,ctx,e);}
       finally{busy=false;if(alive)refresh();}
     })();
   }
@@ -238,11 +263,13 @@ function startAppearanceToolbar(win){
   }
   function context(event){
     if(!event.target.closest?.('#'+ID))return;
+    const ctx=controller.currentContext(),available=canChoose(ctx),recovery=hasDraft();
+    if(!available&&!recovery)return;
     event.preventDefault();event.stopPropagation();
     menu?.remove();menu=doc.createXULElement('menupopup');menu.id='sat-appearance-menu';
     // The native popup can stay open across a tab switch or navigation.
     // Recheck on command as well, since toolbar refreshes can be deferred.
-    const popup=menu,ctx=controller.currentContext(),target=new WeakRef(win.gBrowser.selectedTab);
+    const popup=menu,target=new WeakRef(win.gBrowser.selectedTab);
     const href=target.deref().linkedBrowser?.currentURI?.spec;
     function matches(){
       const tab=target.deref();
@@ -250,14 +277,15 @@ function startAppearanceToolbar(win){
       return matchesChoiceContext(ctx);
     }
     menuMatches=matches;
-    popup.addEventListener('popuphidden',()=>{if(menu===popup)menuMatches=null;},{once:true});
-    for(const [value,label] of [['dark','Dark'],['light','Light'],['system','System'],['inherit','Use browser default']]){
+    // Leaving a custom submenu keeps the main menu open on the original tab.
+    popup.addEventListener('popuphidden',event=>{if(event.target===popup&&menu===popup)menuMatches=null;});
+    for(const [value,label] of available?[['dark','Dark'],['light','Light'],['system','System'],['inherit','Use browser default']]:[]){
       const item=doc.createXULElement('menuitem');item.id='sat-choice-'+value;
       item.setAttribute('label',label+' — '+scopeNames[ctx.scope]);item.setAttribute('type','radio');item.setAttribute('name','sat-appearance');
       if(controller.choice()===value)item.setAttribute('checked','true');
       item.addEventListener('command',()=>{if(matches())choose(value);});menu.appendChild(item);
     }
-    if(typeof siteSetup.pendingGoogleDraft?.(win.gBrowser.selectedTab)==='string'){
+    if(recovery){
       const item=doc.createXULElement('menuitem');item.id='sat-copy-google-draft';item.setAttribute('label','Copy unsent Google search');
       item.addEventListener('command',()=>{
         if(!matches())return;
@@ -269,6 +297,7 @@ function startAppearanceToolbar(win){
   }
   const api={controller,siteSetup,toggle,refresh,choose,get busy(){return busy;},stop(){
     if(!alive)return;alive=false;if(googleTimer!==null){win.clearTimeout(googleTimer);googleTimer=null;}
+    clearStaleError(null);
     if(pageTimer!==null)win.clearInterval(pageTimer);if(loadingTimer!==null)win.clearTimeout(loadingTimer);clearSettle();cancelWatch();pageSample=null;
     win.removeEventListener('activate',activated);win.removeEventListener('deactivate',activated);doc.removeEventListener('visibilitychange',visibility);
     siteSetup.stop();favicons.stop();controller.stop();doc.removeEventListener('contextmenu',context,true);win.removeEventListener('unload',api.stop);
@@ -279,7 +308,12 @@ function startAppearanceToolbar(win){
   win.__zenSiteAppearanceToggle=api;
   if(!CustomizableUI.getWidget(ID)?.source)CustomizableUI.createWidget({id:ID,type:'button',defaultArea:CustomizableUI.AREA_NAVBAR,label:'Website Appearance',
     onCreated:btn=>btn.ownerDocument.defaultView.setTimeout(()=>btn.ownerDocument.defaultView.__zenSiteAppearanceToggle?.refresh(),0),
-    onCommand:event=>event.target.ownerDocument.defaultView.__zenSiteAppearanceToggle?.toggle()});
+    onCommand:event=>{
+      // Zen leaves the overflow panel open for disabled buttons. Close it
+      // before toggle disables this one while it samples the page.
+      CustomizableUI.hidePanelForNode?.(event.target);
+      return event.target.ownerDocument.defaultView.__zenSiteAppearanceToggle?.toggle();
+    }});
   doc.addEventListener('contextmenu',context,true);win.addEventListener('unload',api.stop,{once:true});
   win.addUnloadListener?.(api.stop);
   win.addEventListener('activate',activated);win.addEventListener('deactivate',activated);doc.addEventListener('visibilitychange',visibility);

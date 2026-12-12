@@ -79,6 +79,54 @@ test('only renderable Google search paths reconcile and preferences never verify
   s.tab.linkedBrowser.currentURI.spec='https://www.google.com/preferences?authuser=1';s.newDocument();s.default(true);await flush();assert.equal(s.verifications.length,4);assert.equal(s.calls.length,0);
  }finally{s.close();}
 });
+test('a setup error stays on its own page, including when the user switches during setup',async()=>{
+ const s=setup(),button=s.w.document.getElementById('zen-colorscheme-toggle'),shop=s.add('https://shop.example.org/');
+ const visit=tab=>{s.w.gBrowser.selectedTab=tab;s.change();};
+ try{
+  s.failEnsure('Unsupported account');await s.api.choose('dark');
+  assert.match(button.getAttribute('tooltiptext'),/Unsupported account/);
+  visit(shop);assert.match(button.getAttribute('tooltiptext'),/^Switch .*shop\.example\.org/);
+  visit(s.tab);const pending=s.api.choose('dark');visit(shop);await pending;
+  assert.match(button.getAttribute('aria-label'),/^Switch .*shop\.example\.org/);
+  visit(s.tab);await s.api.choose('dark');s.tab.linkedBrowser.currentURI.spec='https://example.org/';s.change();
+  assert.match(button.getAttribute('tooltiptext'),/^Switch .*example\.org/);
+ }finally{s.close();}
+});
+test('a new query in the same Google account does not inherit an interrupted setup error',async()=>{
+ const s=setup(),button=s.w.document.getElementById('zen-colorscheme-toggle');
+ try{
+  const pending=s.api.choose('dark');
+  s.tab.linkedBrowser.currentURI.spec='https://www.google.com/search?q=another&authuser=1';s.newDocument();
+  await pending;
+  assert.equal(s.api.controller.choice(),'inherit');assert.equal(s.calls.length,0);
+  assert.match(button.getAttribute('tooltiptext'),/^Switch /);
+ }finally{s.close();}
+});
+test('a failed reload to the requested Google appearance still reports the error and recovery',async()=>{
+ const s=setup(),button=s.w.document.getElementById('zen-colorscheme-toggle');
+ try{
+  s.onRepaint(tab=>{
+   const url=new URL(tab.linkedBrowser.currentURI.spec);url.searchParams.set('cs','2');
+   tab.linkedBrowser.currentURI.spec=url.href;s.newDocument();s.draft(tab,'shopping list');
+   throw Object.assign(Error('Reload failed'),{satGoogleAttemptedHref:url.href});
+  });
+  await s.api.choose('dark');
+  assert.equal(s.api.controller.choice(),'dark');
+  assert.match(button.getAttribute('tooltiptext'),/Reload failed.*unsent Google search/);
+  assert.ok(s.menu().querySelector('#sat-copy-google-draft'));assert.deepEqual(s.copies,[]);
+ }finally{s.close();}
+});
+test('leaving a failed Google page still allows recovery of its unsent search on return',async()=>{
+ const s=setup(),button=s.w.document.getElementById('zen-colorscheme-toggle');
+ try{
+  s.draft(s.tab,'shopping list');s.failEnsure('Setup failed');await s.api.choose('dark');
+  s.w.gBrowser.selectedTab=s.other;s.change();assert.doesNotMatch(button.getAttribute('tooltiptext'),/unsent Google search/);
+  s.w.gBrowser.selectedTab=s.tab;s.tab.linkedBrowser.currentURI.spec='about:neterror';s.change();
+  assert.match(button.getAttribute('tooltiptext'),/unsent Google search/);assert.equal(button.disabled,false);
+  const menu=s.menu();assert.equal(menu.querySelector('#sat-choice-dark'),null);assert.deepEqual(s.copies,[]);
+  menu.querySelector('#sat-copy-google-draft').dispatchEvent(new s.w.Event('command'));assert.deepEqual(s.copies,['shopping list']);
+ }finally{s.close();}
+});
 test('recovery menu copies only the current selected retained Google draft on explicit command',async()=>{
  const s=setup();try{
   assert.equal(s.menu().querySelector('#sat-copy-google-draft'),null);
@@ -116,6 +164,18 @@ test('navigation dismisses the menu and a fresh menu applies to the new site',()
   const fresh=s.menu();s.change();assert.equal(fresh.isConnected,true);
   fresh.querySelector('#sat-choice-dark').dispatchEvent(new s.w.Event('command'));
   assert.equal(s.api.controller.choice(),'dark');
+ }finally{s.close();}
+});
+test('leaving a custom submenu keeps the main menu tied to its original page',()=>{
+ const s=setup();try{
+  const menu=s.menu(),child=s.w.document.createXULElement('menupopup');
+  menu.append(child);
+  child.dispatchEvent(new s.w.Event('popuphidden',{bubbles:true}));
+  assert.equal(menu.isConnected,true);
+  s.tab.linkedBrowser.currentURI.spec='https://example.org/';
+  s.change();
+  assert.equal(menu.isConnected,false);
+  assert.equal(s.api.controller.choice(),'inherit');
  }finally{s.close();}
 });
 test('a shared Essential cannot carry the menu into a different workspace',()=>{

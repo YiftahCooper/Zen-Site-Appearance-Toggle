@@ -143,7 +143,8 @@
       }
       // Arrow keys move between pictures and choose, like any radio group.
       group.addEventListener('keydown',event=>{
-        const step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[event.key];if(!step)return;
+        const right=group.matches(':dir(rtl)')?-1:1;
+        const step={ArrowRight:right,ArrowDown:1,ArrowLeft:-right,ArrowUp:-1}[event.key];if(!step)return;
         const all=[...group.children],next=all[(all.indexOf(event.target)+step+all.length)%all.length];
         event.preventDefault();next?.focus();next?.click();
       });
@@ -170,8 +171,9 @@
         const detail=scope.value==='site'?'Shared choice: '+label(s.sites[site.key])+'.':
           Object.entries(s.workspaceSites).filter(([,choices])=>choices[site.key]).map(([id,choices])=>workspaceLabel(id)+': '+label(choices[site.key])).join('; ')||'No workspace has a saved choice; the browser default applies.';
         preview.textContent=`Group: ${site.label}. ${detail} Earlier choices are retained. Non-default ports keep separate choices.`;
-      }catch(e){message.textContent=e.message;}
+      }catch(e){preview.textContent='';message.textContent=e.message;}
     }
+    function editGrouping(){message.textContent='';previewChoice();}
     function record(context,title,value,inactive=false){
       const row=el('div');row.className='sat-record';row.dataset.satScope=context.scope;
       if(context.siteKey)row.dataset.satSite=context.siteKey;if(context.workspaceId)row.dataset.satWorkspace=context.workspaceId;
@@ -202,12 +204,22 @@
         for(const key of [...keys].sort()){const o=el('option',key.replace(/^[^:]+:/,''));o.value=key;groups.appendChild(o);}
         groups.value=[...groups.options].some(o=>o.value===selected)?selected:'automatic';
         existing.replaceChildren();
-        for(const [host,key]of Object.entries(s.groups)){const li=el('li'),edit=el('button',host+' → '+key.replace(/^[^:]+:/,''));edit.type='button';edit.disabled=privateWindow;edit.addEventListener('click',()=>{hostname.value=host;groups.value=key;previewChoice();hostname.focus();});li.appendChild(edit);existing.appendChild(li);}
+        for(const [host,key]of Object.entries(s.groups)){const li=el('li'),edit=el('button',host+' → '+key.replace(/^[^:]+:/,''));edit.type='button';edit.disabled=privateWindow;edit.addEventListener('click',()=>{hostname.value=host;groups.value=key;editGrouping();hostname.focus();});li.appendChild(edit);existing.appendChild(li);}
+        const focused=saved.contains(doc.activeElement)?doc.activeElement.closest('.sat-record'):null;
+        const index=focused?[...saved.children].indexOf(focused):-1;
         saved.replaceChildren();
         for(const [siteKey,value]of Object.entries(s.sites))record({scope:'site',siteKey},siteKey.replace(/^[^:]+:/,'')+' · Shared across workspaces'+(scope.value==='site'?'':' (inactive in this mode)'),value);
         for(const [workspaceId,choices]of Object.entries(s.workspaceSites))for(const [siteKey,value]of Object.entries(choices))record({scope:'workspace-site',workspaceId,siteKey},workspaceLabel(workspaceId)+' · '+siteKey.replace(/^[^:]+:/,'')+(scope.value==='workspace-site'?'':' (inactive in this mode)'),value);
         for(const [workspaceId,value]of Object.entries(s.workspaces))record({scope:'workspace',workspaceId},workspaceLabel(workspaceId)+' · '+label(value)+' · Legacy whole-workspace choice (inactive)',value,true);
         if(!saved.childElementCount){const empty=el('p','No saved choices yet. Click the button on a website to save one.');empty.className='sat-muted';saved.appendChild(empty);}
+        if(focused){
+          // Match the actual choice even if the list changed in another window.
+          // After removal, use the next row, the previous one, or Remember Choices.
+          const {satScope,satWorkspace,satSite}=focused.dataset,rows=[...saved.children];
+          const row=rows.find(({dataset:d})=>d.satScope===satScope&&d.satWorkspace===satWorkspace&&d.satSite===satSite)
+            ||rows[Math.min(index,rows.length-1)];
+          (row?.querySelector('select,button')||scope).focus();
+        }
         setupRecords.replaceChildren();
         const runtime=setupRuntime();
         if(!runtime)setupRecords.appendChild(el('p','Reopen a normal browser window to view and undo website setup.'));
@@ -230,7 +242,7 @@
     };
     defaults.addEventListener('change',guard(()=>Services.prefs.setIntPref(SAT_PREF,Number(defaults.value))));
     scope.addEventListener('change',guard(()=>Services.prefs.setStringPref(SAT_PREFIX+'scope',scope.value)));
-    groups.addEventListener('change',previewChoice);hostname.addEventListener('input',previewChoice);
+    groups.addEventListener('change',editGrouping);hostname.addEventListener('input',editGrouping);
     button.addEventListener('click',guard(()=>{
       const current=satRead();let target=groups.value==='automatic'?null:groups.value;
       if(target==='independent')target='host:'+new URL('https://'+hostname.value.trim()).hostname;

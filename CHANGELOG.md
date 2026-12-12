@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.10 (13 December 2026)
+
+- The button now closes the overflow panel after a click. An error from
+  one page no longer follows you to the next page.
+- Changing pages closes the menu even after you leave a custom submenu.
+- On a page without an appearance choice, the button is disabled unless
+  you can still copy an unsent Google search in that tab.
+- In settings, editing a group clears old errors, and keyboard focus stays
+  in the saved list after a change. The left and right arrow keys now follow
+  the order of the icons in right-to-left layouts.
+
 ## 1.3.9 (12 December 2026)
 
 - Changing tabs, pages or workspaces closes the right-click menu. An old menu

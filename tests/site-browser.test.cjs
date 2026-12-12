@@ -44,7 +44,7 @@ test('supported-site context preserves explicit Google and Gemini account routes
 test('failed Google navigation retains the unsent search only in RAM until transport stops',async()=>{
  const f=fixture();const t=f.tab('https://www.google.com/search?q=a');
  f.samples.push(()=>{t.linkedBrowser.currentURI.spec='https://example.com/new';return {mediaDark:false,pcs:['1']};});
- await assert.rejects(()=>f.api.repaintGoogle(t,false),/changed/);
+ await assert.rejects(()=>f.api.repaintGoogle(t,false),{message:/changed/,satGoogleAttemptedHref:'https://www.google.com/search?q=a&cs=1'});
  assert.equal(f.api.pendingGoogleDraft(t),'unsent fixture');
  assert.equal(f.api.pendingGoogleDraft(f.tab('https://example.org/')),null);
  f.api.stop();assert.equal(f.api.pendingGoogleDraft(t),null);
