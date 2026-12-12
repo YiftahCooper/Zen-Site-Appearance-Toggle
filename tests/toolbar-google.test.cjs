@@ -22,7 +22,7 @@ function setup({scope='site',savedChoice=null}={}){
  w.SAT_VARIANT='sine';for(const name of ['getMoonSrc','getLightSrc'])w[name]=()=>name;for(const name of ['ORIG_SUN','ORIG_SPARKLE','ORIG_MOON'])w[name]=name;
  let widget=null;w.CustomizableUI={windows:new Set([w]),AREA_NAVBAR:'navbar',getWidget:()=>widget,createWidget:c=>{widget={source:'api'};const b=doc.createElement('button');b.id=c.id;b.innerHTML='<img class="toolbarbutton-icon">';doc.body.appendChild(b);},destroyWidget:()=>{doc.getElementById('zen-colorscheme-toggle')?.remove();widget=null;}};
  w.eval(source);
- return {w,tab,other,add,calls,verifications,ensures,copies,draft:(t,text)=>drafts.set(t,text),menu:()=>{doc.getElementById('zen-colorscheme-toggle').dispatchEvent(new w.MouseEvent('contextmenu',{bubbles:true,cancelable:true}));return doc.getElementById('sat-appearance-menu');},get api(){return w.__zenSiteAppearanceToggle;},context,change:()=>change(),default:v=>{defaultDark=v;change();},system:v=>{systemDark=v;change();},workspace:v=>{workspace=v;change();},failEnsure:v=>ensureError=v,onRepaint:f=>repaintHook=f,onVerify:f=>verifyHook=f,healthy:v=>healthy=v,newDocument:()=>{tab.linkedBrowser.browsingContext.currentWindowGlobal={};change();},restart:()=>w.eval(source),close:()=>{w.__zenSiteAppearanceToggle?.stop();w.close();}};
+ return {w,tab,other,add,calls,verifications,ensures,copies,draft:(t,text)=>drafts.set(t,text),menu:()=>{doc.getElementById('zen-colorscheme-toggle').dispatchEvent(new w.MouseEvent('contextmenu',{bubbles:true,cancelable:true}));return doc.getElementById('sat-appearance-menu');},get api(){return w.__zenSiteAppearanceToggle;},context,change:()=>change(),scope:v=>{scope=v;change();},default:v=>{defaultDark=v;change();},system:v=>{systemDark=v;change();},workspace:v=>{workspace=v;change();},failEnsure:v=>ensureError=v,onRepaint:f=>repaintHook=f,onVerify:f=>verifyHook=f,healthy:v=>healthy=v,newDocument:()=>{tab.linkedBrowser.browsingContext.currentWindowGlobal={};change();},restart:()=>w.eval(source),close:()=>{w.__zenSiteAppearanceToggle?.stop();w.close();}};
 }
 test('Use browser default repaints a Google tab previously touched by this runtime',async()=>{
  const s=setup();try{await s.api.choose('dark');await s.api.choose('inherit');await flush();assert.deepEqual(s.calls.map(c=>c.dark),[true,false]);assert.equal(s.tab.linkedBrowser.browsingContext.prefersColorSchemeOverride,'none');}finally{s.close();}
@@ -88,12 +88,57 @@ test('recovery menu copies only the current selected retained Google draft on ex
   s.draft(s.tab,'updated retained search');item.dispatchEvent(new s.w.Event('command'));assert.deepEqual(s.copies,['updated retained search']);
   s.draft(s.tab,undefined);item.dispatchEvent(new s.w.Event('command'));assert.equal(s.copies.length,1);assert.equal(s.menu().querySelector('#sat-copy-google-draft'),null);
   s.draft(s.tab,'previous tab search');const oldItem=s.menu().querySelector('#sat-copy-google-draft');s.w.gBrowser.selectedTab=s.other;oldItem.dispatchEvent(new s.w.Event('command'));assert.equal(s.copies.length,1);
-  s.draft(s.other,'current tab search');oldItem.dispatchEvent(new s.w.Event('command'));assert.deepEqual(s.copies,['updated retained search','current tab search']);
+  s.draft(s.other,'current tab search');oldItem.dispatchEvent(new s.w.Event('command'));assert.equal(s.copies.length,1);
+  s.menu().querySelector('#sat-copy-google-draft').dispatchEvent(new s.w.Event('command'));assert.deepEqual(s.copies,['updated retained search','current tab search']);
   s.api.stop();oldItem.dispatchEvent(new s.w.Event('command'));assert.equal(s.copies.length,2);
  }finally{s.close();}
 });
 test('right-click menu marks only the current choice (Firefox treats any checked attribute as checked)',async()=>{
  const s=setup();try{await s.api.choose('dark');const m=s.menu();
   assert.deepEqual([...m.children].filter(i=>i.id.startsWith('sat-choice-')).map(i=>[i.id,i.hasAttribute('checked')]),[['sat-choice-dark',true],['sat-choice-light',false],['sat-choice-system',false],['sat-choice-inherit',false]]);
+ }finally{s.close();}
+});
+
+test('a menu command cannot follow a tab switch even before the next refresh',()=>{
+ const s=setup();try{
+  const old=s.menu();s.w.gBrowser.selectedTab=s.other;
+  old.querySelector('#sat-choice-dark').dispatchEvent(new s.w.Event('command'));
+  assert.equal(s.ensures.length,0);assert.equal(s.api.controller.choice(),'inherit');
+  s.change();assert.equal(old.isConnected,false);
+ }finally{s.close();}
+});
+test('navigation dismisses the menu and a fresh menu applies to the new site',()=>{
+ const s=setup();try{
+  const old=s.menu();s.tab.linkedBrowser.currentURI.spec='https://example.org/';s.change();
+  assert.equal(old.isConnected,false);
+  old.querySelector('#sat-choice-dark').dispatchEvent(new s.w.Event('command'));
+  assert.equal(s.api.controller.choice(),'inherit');
+  const fresh=s.menu();s.change();assert.equal(fresh.isConnected,true);
+  fresh.querySelector('#sat-choice-dark').dispatchEvent(new s.w.Event('command'));
+  assert.equal(s.api.controller.choice(),'dark');
+ }finally{s.close();}
+});
+test('a shared Essential cannot carry the menu into a different workspace',()=>{
+ const s=setup({scope:'workspace-site'});try{
+  s.tab.setAttribute('zen-essential','true');const old=s.menu();s.workspace('B');
+  assert.equal(old.isConnected,false);
+  old.querySelector('#sat-choice-light').dispatchEvent(new s.w.Event('command'));
+  assert.equal(s.ensures.length,0);assert.equal(s.api.controller.choice(),'inherit');
+ }finally{s.close();}
+});
+
+test('changing scope during website setup cannot broaden an Essential choice',async()=>{
+ const s=setup({scope:'workspace-site'});try{
+  s.tab.setAttribute('zen-essential','true');
+  const pending=s.api.choose('dark');
+  assert.equal(s.ensures.length,1);
+  s.scope('site');
+  await pending;
+  assert.equal(s.api.controller.choice(),'inherit');
+  assert.equal(s.calls.length,0);
+  s.scope('workspace-site');
+  assert.equal(s.api.controller.choice(),'inherit');
+  await s.api.choose('light');
+  assert.equal(s.api.controller.choice(),'light');
  }finally{s.close();}
 });

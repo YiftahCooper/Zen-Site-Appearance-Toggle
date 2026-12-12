@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.9 (12 December 2026)
+
+- Changing tabs, pages or workspaces closes the right-click menu. An old menu
+  could previously save a choice for the wrong website or copy another tab's
+  unsent Google search.
+- If you change where choices apply while a site is still loading its settings,
+  the mod asks you to choose again. This keeps a choice for one workspace
+  from affecting every workspace.
+
 ## 1.3.8 (8 December 2026)
 
 - The settings show the toolbar icons as pictures. Click a picture to choose the

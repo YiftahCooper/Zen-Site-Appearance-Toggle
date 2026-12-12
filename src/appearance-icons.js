@@ -20,7 +20,7 @@
       const uri = Services.io.newURI("icons/" + name + ".svg", null, Services.io.newURI(SAT_SITE_CHILD_URI()));
       if (uri.schemeIs("chrome")) {
         const local = Cc["@mozilla.org/chrome/chrome-registry;1"].getService(Ci.nsIChromeRegistry).convertChromeURL(uri);
-        if (local.QueryInterface(Ci.nsIFileURL).file.exists()) return uri.spec + "?v=1.3.8";
+        if (local.QueryInterface(Ci.nsIFileURL).file.exists()) return uri.spec + "?v=1.3.9";
       }
     } catch {}
     return makeSrc(SAT_ICON_SVG[name]);

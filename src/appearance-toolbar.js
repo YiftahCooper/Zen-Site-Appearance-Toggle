@@ -1,7 +1,7 @@
 function startAppearanceToolbar(win){
   const ID='zen-colorscheme-toggle',doc=win.document;
   win.__zenSiteAppearanceToggle?.stop?.();
-  let menu=null,controller,busy=false,alive=true;
+  let menu=null,menuMatches=null,controller,busy=false,alive=true;
   const favicons=startAppearanceFavicons(win),siteSetup=startSiteSetup(win);
   // Page sampling is event driven. A sample is taken when the selected
   // tab, its document, its URL or the requested appearance changes, with a few
@@ -162,6 +162,10 @@ function startAppearanceToolbar(win){
   const setAttribute=(element,name,value)=>{if(element.getAttribute(name)!==value)element.setAttribute(name,value);};
   function refresh(){
     if(!alive||!controller)return;
+    if(menuMatches&&!menuMatches()){
+      const stale=menu;menuMatches=null;menu=null;
+      stale.hidePopup?.();stale.remove();
+    }
     scheduleGoogle();
     const target=pageTarget();
     if(target)notePage(target);
@@ -183,22 +187,30 @@ function startAppearanceToolbar(win){
     }catch(e){setAttribute(btn,'tooltiptext','SAT: '+e.message);}
   }
   controller=createController({environment:satEnvironment(win,refresh),policy:AppearancePolicy});
+  function matchesChoiceContext(ctx){
+    const now=controller.currentContext();
+    return now.scope===ctx.scope&&now.workspaceId===ctx.workspaceId&&now.siteKey===ctx.siteKey;
+  }
   function choose(value,toggling=false){
     if(busy||!alive)return;
     const tab=win.gBrowser.selectedTab,ctx=siteSetup.context(tab);
     if(!ctx||value==='inherit'&&!googleTarget(tab)){
       try{controller.choose(value);delete win.__satError;refresh();}catch(e){win.__satError=e.message;refresh();}return;
     }
+    const original=controller.currentContext();
     busy=true;refresh();
     return (async()=>{
       try{
         const setup=value==='inherit'?null:await siteSetup.ensure(tab);
-        if(!alive||win.gBrowser.selectedTab!==tab||siteSetup.context(tab)?.href!==ctx.href)throw Error('The selected website changed before appearance could be applied');
+        if(!alive||tab.closing||win.gBrowser.selectedTab!==tab||siteSetup.context(tab)?.href!==ctx.href)throw Error('The selected website changed before appearance could be applied');
         if(toggling&&setup){
           const explicitDark=setup.before==='Dark'||setup.before==='2';
           const explicitLight=setup.before==='Light'||setup.before==='1';
           if(explicitDark||explicitLight)value=explicitDark?'light':'dark';
         }
+        // Settings can change while website setup is waiting. A workspace
+        // choice must never become a choice for every workspace.
+        if(!matchesChoiceContext(original))throw Error('Appearance settings changed. Choose the appearance again.');
         controller.choose(value);delete win.__satError;
         await repaintGoogle(tab,ctx,controller.effectiveDark(),true);
       }catch(e){if(alive)win.__satError=e.message;}
@@ -210,6 +222,7 @@ function startAppearanceToolbar(win){
     try{
       const target=pageTarget();
       if(!target)return choose(controller.effectiveDark()?'light':'dark',true);
+      const original=controller.currentContext();
       busy=true;refresh();
       return (async()=>{
         let theme=null;
@@ -217,7 +230,7 @@ function startAppearanceToolbar(win){
         catch{/* An unavailable read falls back to the requested appearance. */}
         if(!alive)return;
         busy=false;
-        if(!samePage(target,pageTarget())){refresh();return;}
+        if(!samePage(target,pageTarget())||!matchesChoiceContext(original)){refresh();return;}
         pageSample={...target,theme:['light','dark'].includes(theme)?theme:null};
         return choose((theme?theme==='dark':controller.effectiveDark())?'light':'dark',true);
       })();
@@ -227,16 +240,27 @@ function startAppearanceToolbar(win){
     if(!event.target.closest?.('#'+ID))return;
     event.preventDefault();event.stopPropagation();
     menu?.remove();menu=doc.createXULElement('menupopup');menu.id='sat-appearance-menu';
-    const ctx=controller.currentContext();
+    // The native popup can stay open across a tab switch or navigation.
+    // Recheck on command as well, since toolbar refreshes can be deferred.
+    const popup=menu,ctx=controller.currentContext(),target=new WeakRef(win.gBrowser.selectedTab);
+    const href=target.deref().linkedBrowser?.currentURI?.spec;
+    function matches(){
+      const tab=target.deref();
+      if(!alive||popup!==menu||!tab||tab.closing||tab!==win.gBrowser.selectedTab||tab.linkedBrowser?.currentURI?.spec!==href)return false;
+      return matchesChoiceContext(ctx);
+    }
+    menuMatches=matches;
+    popup.addEventListener('popuphidden',()=>{if(menu===popup)menuMatches=null;},{once:true});
     for(const [value,label] of [['dark','Dark'],['light','Light'],['system','System'],['inherit','Use browser default']]){
       const item=doc.createXULElement('menuitem');item.id='sat-choice-'+value;
       item.setAttribute('label',label+' — '+scopeNames[ctx.scope]);item.setAttribute('type','radio');item.setAttribute('name','sat-appearance');
-      if(controller.choice()===value)item.setAttribute('checked','true');item.addEventListener('command',()=>choose(value));menu.appendChild(item);
+      if(controller.choice()===value)item.setAttribute('checked','true');
+      item.addEventListener('command',()=>{if(matches())choose(value);});menu.appendChild(item);
     }
     if(typeof siteSetup.pendingGoogleDraft?.(win.gBrowser.selectedTab)==='string'){
       const item=doc.createXULElement('menuitem');item.id='sat-copy-google-draft';item.setAttribute('label','Copy unsent Google search');
       item.addEventListener('command',()=>{
-        if(!alive)return;
+        if(!matches())return;
         const draft=siteSetup.pendingGoogleDraft?.(win.gBrowser.selectedTab);
         if(typeof draft==='string')Cc['@mozilla.org/widget/clipboardhelper;1'].getService(Ci.nsIClipboardHelper).copyString(draft);
       });menu.appendChild(item);

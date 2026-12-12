@@ -6,7 +6,7 @@ choice for the website. The rest of the web keeps following your normal setting.
 
 ![The same recipe website twice. Left: Light, and the button at the top of Zen's sidebar shows a sparkle. Right: Dark, and the button shows a moon.](images/light-and-dark.png)
 
-*Version 1.3.8. A mod for [Zen Browser](https://zen-browser.app/), maintained by
+*Version 1.3.9. A mod for [Zen Browser](https://zen-browser.app/), maintained by
 YiftahCooper as a fork of
 [Zen Site Appearance Toggle by ravenothere](https://github.com/ravenothere/Zen-Site-Appearance-Toggle).*
 
@@ -37,6 +37,9 @@ toolbar, choose **Customize Toolbar…** and drag the button where you want it.
 - **System:** follow your computer's light or dark setting for this website.
 - **Use browser default:** forget this website's choice, so it follows
   **Appearance Without a Saved Choice** again (see [Settings](#settings)).
+
+The menu closes if you switch tabs, change workspaces or go to another page.
+Right-click again to choose for the page you are now on.
 
 ### Choices are remembered
 
@@ -106,6 +109,8 @@ them back after the reload; they are never saved
 - **The "Context-Fill in Website SVGs" checkbox is gone** (since 1.3.7). It never
   changed Firefox's `svg.context-properties.content.enabled` back. If `about:config`
   shows it as `true` and you want Firefox's default, click its reset arrow.
+- On Zen 1.26b for Linux, we checked the button and menu across tabs, pages,
+  workspaces and a restart, with other mods enabled.
 - Tested on Zen 1.25.1b (December 2026) on Linux in a fresh profile, in light and dark
   Zen, with the sidebar on either side, compact mode, two workspaces, a restart, and
   next to the other mods from [Zen-Mods](https://github.com/YiftahCooper/Zen-Mods).

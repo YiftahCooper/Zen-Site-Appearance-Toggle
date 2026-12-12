@@ -6,10 +6,12 @@ verification results. Browser profiles, cookies, local captures, recordings and
 old build directories are not prerequisites. Do not copy a user's browser
 profile to reproduce a bug.
 
-The runtime is version 1.3.8 (the toolbar icons are chosen by clicking their
+Version 1.3.9 closes the right-click menu when the selected tab, URL, workspace
+or scope changes. Commands recheck the target before applying a choice or
+copying a retained search. In 1.3.8 the toolbar icons are chosen by clicking their
 pictures in the settings, which now hide all of Sine's own rows; the picker writes
 the same `lighticon` and `override.<name>` preferences as before, so there is no
-migration). 1.3.7 removed the SVG context-fill checkbox; 1.3.6 put the
+migration. 1.3.7 removed the SVG context-fill checkbox; 1.3.6 put the
 setting labels in Title Case. 1.3.5 fixed the right-click menu marking every
 choice as selected and the unlabelled button in Zen's overflow menu; 1.3.4 moved
 the Original icons into packaged files, and 1.3.3 made tab notifications update
