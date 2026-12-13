@@ -6,7 +6,7 @@ for that website, even after you close the tab or restart the browser.
 
 ![The same recipe page in Light with a sparkle on the toolbar, and in Dark with a moon.](images/light-and-dark.png)
 
-*Version 1.3.12. YiftahCooper's fork of
+*Version 1.3.13. YiftahCooper's fork of
 [ravenothere's Zen Site Appearance Toggle](https://github.com/ravenothere/Zen-Site-Appearance-Toggle).*
 
 ## Find the button
@@ -83,13 +83,13 @@ To give a shop a different look from the rest of a website, open
 The grouping rule applies in every workspace. It keeps earlier choices in case
 you switch back.
 
-## Choose your toolbar icons
+## Choose the light mode icon
 
-Under **Toolbar Icons**, click a picture or use the arrow keys. **Light Icon**
-starts at **Sparkle**. You can also pick **Sun**, **Zen Sparkles** or **Zen Sun**.
-**Dark Icon** starts at **Moon**, with **Zen Moon** as the other option.
+Under **Light Mode Icon**, click **Sparkle** (the default) or **Sun**.
+You can also use the arrow keys. The blue button shows your choice.
+Dark pages use the moon. Any icon styles you picked in an older version still apply.
 
-![The toolbar icons in a dark Zen window, with Sparkle and Moon selected.](images/settings-icons-dark.png)
+![Sparkle selected in blue beside the Sun button in a dark Zen window.](images/settings-icons-dark.png)
 
 The mod also adjusts GitHub's standard black or white tab icon to keep it
 visible against the sidebar. It leaves custom icons alone.

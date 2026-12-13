@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.13 (13 December 2026)
+
+- Pick Sparkle or Sun for light pages. The selected button turns blue.
+  Dark pages keep the moon. Your previous icon styles still apply.
+
 ## 1.3.12 (13 December 2026)
 
 - Site Grouping and Website Setup for Google and Gemini now open separately.

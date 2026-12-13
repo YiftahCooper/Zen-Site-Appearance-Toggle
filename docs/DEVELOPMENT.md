@@ -6,13 +6,18 @@ verification results. Browser profiles, cookies, local captures, recordings and
 old build directories are not prerequisites. Do not copy a user's browser
 profile to reproduce a bug.
 
+Version 1.3.13 shows Sparkle and Sun in Light Mode Icon. The picker writes
+only `lighticon`. Each preview uses the saved icon set and any override for
+that shape, using the same priority as the toolbar. Run
+`tools/readme_screenshots.py settings icons` to capture the settings and
+compare both choices with the toolbar.
+
 Version 1.3.12 gives Site Grouping and Website Setup separate sections.
 In disposable Linux Zen 1.26b with Sine, Website Setup opened with Site
 Grouping closed. Saving an independent rule for `shop.example.com` worked
 in a 760 × 570 window. At 640 × 680 and 200% page zoom (223 CSS pixels of
 page width), both sections fit without horizontal scrolling and the Close
-button remained usable. Run `tools/readme_screenshots.py settings icons` to capture
-the settings and compare all six icon choices with the toolbar.
+button remained usable.
 
 Version 1.3.10 keeps website setup errors on the matching tab and address,
 including Google's own repaint URL. A retained search is still available
@@ -84,7 +89,7 @@ node --test tests/*.test.cjs
 python -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Expect generated-file parity, 250 passing JavaScript checks and 10 passing
+Expect generated-file parity, 251 passing JavaScript checks and 10 passing
 Python helper checks on this revision. They normally finish within seconds.
 Stop on a failure and inspect it before rerunning. These commands do not change
 the mod; after a source edit, run `node tools/build.cjs` deliberately and review
@@ -197,15 +202,11 @@ so no real browsing appears. Linux or WSL only:
 ZENSHOT_TOOLS=<Zen-Mods>/development/tools python3 tools/readme_screenshots.py
 ```
 
-`python3 tools/readme_screenshots.py icons` is also the check for the icon pictures
-in the settings: it clicks each picture and prints PASS when the toolbar then shows
-the same icon file at the same drawn size (16×16 content box) and the picture is
-marked as chosen, and it compares every picture's icon colour (`fill`,
-`fill-opacity`) with the real toolbar icon's in light and in dark Zen. The settings
-copy that colour from the browser window (this mod's button, else any toolbar
-button) and repaint on focus and theme changes. On 8 December 2026 (Zen 1.25.1b,
-Linux, fresh profile) all six pictures passed, and the colours matched in light
-(black at 56%) and dark (white at 56%).
+`python3 tools/readme_screenshots.py icons` checks both shapes in a fresh profile
+and again with a saved Zen set and individual overrides. It compares the file
+and drawn size (16×16) with the actual toolbar on a light page and checks the
+moon is unchanged on a dark page. In both light and dark Zen, the selected
+icon is white on blue and the other icon follows the toolbar colour.
 
 The manual 1.3.5 check on Zen 1.25.1b (7 December 2026, Linux, fresh profiles)
 covered: click and all four right-click choices, per-workspace choices in two

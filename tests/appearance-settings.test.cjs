@@ -92,19 +92,26 @@ test('1.3.8: native rows stay hidden (every setting is in the panel) and come ba
  s.w.__satSettings.stop();assert.deepEqual([...host.children],rows);for(const row of rows)assert.equal(row.hidden,false);assert.equal(doc.getElementById('sat-settings-style'),null);s.close();
 });
 
-test('1.3.8: icon pictures show the current icons, including older per-icon overrides, and a click saves at once',()=>{
+test('the two light shapes preview the saved styles and picking one changes only the shape',()=>{
  const s=setup(),doc=s.w.document,P='mod.zensiteappearancetoggle.';
- const checked=kind=>[...doc.querySelectorAll('#sat-icon-'+kind+' [aria-checked="true"]')].map(b=>b.dataset.satIcon);
- assert.deepEqual(checked('light'),['sparkle:original']);assert.deepEqual(checked('dark'),['moon:original']);assert.equal(s.writes,0,'opening writes nothing');
- const srcs=[...doc.querySelectorAll('.sat-icon-frame img')].map(i=>i.getAttribute('src'));
- assert.deepEqual(srcs,['chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/sparkle.svg','chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/sun.svg','chrome://browser/skin/zen-icons/sparkles.svg','chrome://browser/skin/zen-icons/face-sun.svg','chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/moon.svg','chrome://browser/skin/zen-icons/moon-stars.svg']);
- // Zen set with an Original sun override and the sun chosen (a 1.3.7 combination).
- s.write(P+'iconset',1);s.write(P+'lighticon',1);s.write(P+'override.sun',1);
- assert.deepEqual(checked('light'),['sun:original']);assert.deepEqual(checked('dark'),['moon:zen']);
- doc.querySelector('[data-sat-icon="sparkle:zen"]').click();assert.equal(s.prefs.get(P+'lighticon'),0);assert.equal(s.prefs.get(P+'override.sparkle'),2);assert.deepEqual(checked('light'),['sparkle:zen']);
- doc.querySelector('[data-sat-icon="moon:original"]').click();assert.equal(s.prefs.get(P+'override.moon'),1);assert.deepEqual(checked('dark'),['moon:original']);
- const group=doc.getElementById('sat-icon-dark');doc.querySelector('[data-sat-icon="moon:original"]').dispatchEvent(new s.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));assert.equal(s.prefs.get(P+'override.moon'),2,'arrow keys choose');
- s.close();
+ const buttons=[...doc.querySelectorAll('.sat-icon-choice')];
+ const chosen=()=>buttons.filter(b=>b.getAttribute('aria-checked')==='true').map(b=>b.dataset.satIcon);
+ const files=()=>buttons.map(b=>b.querySelector('img').src.split('/').at(-1));
+ try{
+  assert.deepEqual(buttons.map(b=>b.getAttribute('aria-label')),['Sparkle','Sun']);
+  assert.equal(doc.querySelector('#sat-icon-dark'),null);
+  assert.deepEqual(chosen(),['sparkle']);assert.equal(s.writes,0);
+  assert.deepEqual(files(),['sparkle.svg','sun.svg']);
+  s.write(P+'iconset',1);s.write(P+'override.sun',1);s.write(P+'override.moon',2);
+  assert.deepEqual(files(),['sparkles.svg','sun.svg']);
+  const before=new Map(s.prefs);
+  buttons[1].click();assert.deepEqual(chosen(),['sun']);
+  before.set(P+'lighticon',1);assert.deepEqual(s.prefs,before);
+  s.write(P+'iconset',0);s.write(P+'override.sparkle',2);s.write(P+'override.sun',0);
+  assert.deepEqual(files(),['sparkles.svg','sun.svg']);
+  buttons[0].click();assert.equal(s.prefs.get(P+'override.sparkle'),2);
+  assert.equal(s.prefs.get(P+'lighticon'),0);
+ }finally{s.close();}
 });
 
 test('horizontal arrows follow the icon row in both directions, vertical arrows keep their order',()=>{
@@ -114,9 +121,15 @@ test('horizontal arrows follow the icon row in both directions, vertical arrows 
   assert.equal(doc.activeElement.dataset.satIcon,icon);assert.equal(doc.activeElement.getAttribute('aria-checked'),'true');
  }
  try{
-  group.firstElementChild.focus();move('ArrowRight','sun:original');
-  doc.documentElement.dir='rtl';move('ArrowLeft','sparkle:zen');move('ArrowRight','sun:original');
-  move('ArrowDown','sparkle:zen');move('ArrowUp','sun:original');
+  group.firstElementChild.focus();
+  for(const modifier of ['altKey','ctrlKey','shiftKey','metaKey']){
+   const event=new s.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true,[modifier]:true});
+   doc.activeElement.dispatchEvent(event);
+   assert.equal(event.defaultPrevented,false);assert.equal(doc.activeElement.dataset.satIcon,'sparkle');
+  }
+  move('ArrowRight','sun');
+  doc.documentElement.dir='rtl';move('ArrowLeft','sparkle');move('ArrowRight','sun');
+  move('ArrowDown','sparkle');move('ArrowUp','sun');
  }finally{s.close();}
 });
 
@@ -126,8 +139,8 @@ test('1.3.8: icon pictures take the toolbar icon colour from the browser window,
  const browser={document:{getElementById:id=>id==='zen-colorscheme-toggle'?button:null,querySelector:()=>null},getComputedStyle:e=>{assert.equal(e,icon);return ink;}};
  const s=setup();s.w.Services.wm.getMostRecentWindow=type=>{assert.equal(type,'navigator:browser');return browser;};
  s.w.__satSettings.stop();s.w.eval(fs.readFileSync(path.join(__dirname,'../src/appearance-settings.js'),'utf8'));
- const imgs=()=>[...s.w.document.querySelectorAll('.sat-icon-frame img')];
- assert.equal(imgs().length,6);for(const img of imgs()){assert.equal(img.style.fill,'rgb(102, 102, 102)');assert.equal(img.style.fillOpacity,'0.8');}
+ const imgs=()=>[...s.w.document.querySelectorAll('.sat-icon-choice img')];
+ assert.equal(imgs().length,2);for(const img of imgs()){assert.equal(img.style.fill,'rgb(102, 102, 102)');assert.equal(img.style.fillOpacity,'0.8');}
  ink={fill:'rgb(251, 251, 254)',fillOpacity:'1'};s.w.dispatchEvent(new s.w.Event('focus'));await new Promise(r=>setTimeout(r,350));
  for(const img of imgs())assert.equal(img.style.fill,'rgb(251, 251, 254)');
  // No browser window: the stylesheet's text colour.
@@ -176,7 +189,7 @@ test('scope changes preserve saved choices and grouping changes use real policy'
 });
 test('bad grouping input reports error without writing or interpreting HTML',()=>{
  const s=setup();s.change('sat-group-host','<img src=x onerror=alert(1)>');s.change('sat-group-target','independent');s.click('sat-group-apply');
- assert.equal(s.writes,0);assert.match(s.w.document.getElementById('sat-settings-message').textContent,/hostname|Invalid/);assert.equal(s.w.document.querySelectorAll('img:not(.sat-icon-frame img)').length,0);s.close();
+ assert.equal(s.writes,0);assert.match(s.w.document.getElementById('sat-settings-message').textContent,/hostname|Invalid/);assert.equal(s.w.document.querySelectorAll('img:not(.sat-icon-choice img)').length,0);s.close();
 });
 test('fixing or clearing a pasted URL replaces the stale grouping error and preview without saving',()=>{
  const s=setup(),doc=s.w.document,host=doc.getElementById('sat-group-host');

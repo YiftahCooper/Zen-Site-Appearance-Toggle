@@ -124,8 +124,9 @@ website-owned settings; use Undo first when rolling back.
 
 ## Icons and placement
 
-The Original/Zen icon sets, the Sparkle/Sun choice and the individual icon
-overrides are in the settings. The toolbar button keeps the same ID across
+Choose Sparkle or Sun for light pages. Dark pages use the moon. Saved icon
+sets and individual styles from older versions still apply to each picture.
+The toolbar button keeps the same ID across
 versions, so its place is kept, and it can be moved with **Customize Toolbar**.
 The toolbar shows only its icon; in Zen's » overflow menu it also shows its name,
 "Website Appearance".

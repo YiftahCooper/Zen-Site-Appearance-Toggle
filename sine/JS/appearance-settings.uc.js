@@ -266,37 +266,34 @@ function satEnvironment(win,notify){
     #sat-settings-panel hbox {margin:0 0 7px;}
     #sat-settings-panel button {margin-inline:0;}
     #sat-settings-message:empty {display:none;}
-    #sat-settings-panel .sat-icon-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:8px;}
-    #sat-settings-panel .sat-icon-choices {min-width:0;display:flex;flex-wrap:wrap;gap:6px;}
-    #sat-settings-panel .sat-icon-choice {display:flex;flex-direction:column;align-items:center;gap:4px;min-width:76px;margin:0;padding:6px 8px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;}
-    #sat-settings-panel .sat-icon-choice[aria-checked="true"] {border-color:AccentColor;outline:1px solid AccentColor;background:color-mix(in srgb,AccentColor 12%,transparent);}
+    #sat-settings-panel .sat-icon-row {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+    #sat-settings-panel .sat-icon-choices {display:flex;gap:8px;}
+    #sat-settings-panel .sat-icon-choice {display:grid;place-items:center;box-sizing:border-box;width:38px;height:38px;min-width:0;margin:0;padding:0;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:8px;background:color-mix(in srgb,currentColor 5%,transparent);color:inherit;cursor:pointer;}
+    #sat-settings-panel .sat-icon-choice:hover {background:color-mix(in srgb,currentColor 12%,transparent);}
+    #sat-settings-panel .sat-icon-choice[aria-checked="true"] {border-color:#0066d4;background:#0066d4;}
+    @media (forced-colors: active) {
+      #sat-settings-panel .sat-icon-choice[aria-checked="true"] {border:3px solid Highlight;}
+    }
+    #sat-settings-panel .sat-icon-choice:focus-visible {outline:2px solid currentColor;outline-offset:2px;}
     #sat-settings-panel .sat-icon-choice:disabled {cursor:default;opacity:.6;}
-    /* Drawn like the toolbar button: a 16 px icon, filled with the toolbar's own icon
-       colour (copied from the browser window by paintIcons; the text colour until then). */
-    #sat-settings-panel .sat-icon-frame {display:grid;place-items:center;width:32px;height:32px;border-radius:6px;background:color-mix(in srgb,currentColor 8%,transparent);}
-    #sat-settings-panel .sat-icon-frame img {width:16px;height:16px;-moz-context-properties:fill,fill-opacity;fill:currentColor;fill-opacity:1;}
+    #sat-settings-panel .sat-icon-choice img {width:16px;height:16px;-moz-context-properties:fill,fill-opacity;fill:currentColor;fill-opacity:1;}
+    #sat-settings-panel .sat-icon-choice[aria-checked="true"] img {fill:white!important;fill-opacity:1!important;}
     @media(max-width:600px) {
-      #sat-settings-panel .sat-choice,#sat-settings-panel .sat-record,#sat-settings-panel .sat-icon-row {grid-template-columns:minmax(0,1fr);gap:4px;}
+      #sat-settings-panel .sat-choice,#sat-settings-panel .sat-record {grid-template-columns:minmax(0,1fr);gap:4px;}
       [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogContent hbox {flex-wrap:wrap;}
       [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogContent menulist {max-width:100%;}
     }
   `;
   doc.head.appendChild(style);
-  // 1.3.8: one picture choice per icon replaces five menus (Icon Set, Light Mode
-  // Icon and three per-icon overrides). The existing preferences stay the store:
-  // a pick writes the icon's own override, which wins over the set, so every
-  // earlier combination still shows and nothing needs migrating.
-  const ICON_FILE=name=>'chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/'+name+'.svg';
-  const ZEN_ICON={moon:'chrome://browser/skin/zen-icons/moon-stars.svg',sparkle:'chrome://browser/skin/zen-icons/sparkles.svg',sun:'chrome://browser/skin/zen-icons/face-sun.svg'};
-  const ICON_NAMES={sparkle:['Sparkle','Zen Sparkles'],sun:['Sun','Zen Sun'],moon:['Moon','Zen Moon']};
+  // Only the shape changes. Preview each shape in its saved style, including
+  // individual overrides from older versions, just as the toolbar does.
   const intPref=key=>{try{return Services.prefs.getIntPref(SAT_PREFIX+key,0);}catch{return 0;}};
-  const iconSet=name=>{const o=intPref('override.'+name);return o===1?'original':o===2?'zen':intPref('iconset')===1?'zen':'original';};
-  const iconSrc=(name,set)=>set==='zen'?ZEN_ICON[name]:ICON_FILE(name);
-  function currentIcons(){const shape=intPref('lighticon')===1?'sun':'sparkle';return {light:shape+':'+iconSet(shape),dark:'moon:'+iconSet('moon')};}
-  function pickIcon(kind,value){
-    const [name,set]=value.split(':');
-    if(kind==='light')Services.prefs.setIntPref(SAT_PREFIX+'lighticon',name==='sun'?1:0);
-    Services.prefs.setIntPref(SAT_PREFIX+'override.'+name,set==='zen'?2:1);
+  function iconSrc(name){
+    const override=intPref('override.'+name);
+    if(override===2||(override!==1&&intPref('iconset')===1)){
+      return 'chrome://browser/skin/zen-icons/'+(name==='sun'?'face-sun':'sparkles')+'.svg';
+    }
+    return 'chrome://sine/content/zen-site-appearance-toggle/sine/JS/icons/'+name+'.svg';
   }
   // The toolbar's icon colour, read from the browser window: this mod's button when
   // it is on a toolbar, else any toolbar button. Null when there is none to read.
@@ -309,7 +306,7 @@ function satEnvironment(win,notify){
   }
   function paintIcons(){
     if(!icons?.isConnected||stopped)return;const ink=toolbarInk();
-    for(const img of icons.querySelectorAll('.sat-icon-frame img')){img.style.fill=ink?.fill??'';img.style.fillOpacity=ink?.fillOpacity??'';}
+    for(const img of icons.querySelectorAll('.sat-icon-choice img')){img.style.fill=ink?.fill??'';img.style.fillOpacity=ink?.fillOpacity??'';}
   }
   function workspaceLabel(id){
     try{return Services.wm?.getMostRecentWindow('navigator:browser')?.gZenWorkspaces?.getWorkspaceFromId(id)?.name||'Saved workspace ('+id+')';}
@@ -360,28 +357,28 @@ function satEnvironment(win,notify){
     const scope=select(remember,'sat-scope','Remember Choices',hasWorkspaces?[['workspace-site','Within Each Workspace'],['site','Across All Workspaces']]:[['site','For Each Website']]);
     remember.appendChild(el('p','Choose separately in each workspace or share one choice per site. Switching back restores your earlier list.'));
     const savedSection=section('Saved Appearance Choices'),saved=el('div');saved.id='sat-saved-choices';savedSection.appendChild(saved);
-    icons=section('Toolbar Icons','sat-toolbar-icons');
-    icons.appendChild(el('p','Pick the icon the button shows for a light page and for a dark page.'));
-    const iconPickers={};
-    for(const [kind,title,choices] of [['light','Light',['sparkle:original','sun:original','sparkle:zen','sun:zen']],['dark','Dark',['moon:original','moon:zen']]]){
-      const row=el('div'),label=el('span',title+' Icon'),group=el('div');row.className='sat-icon-row';group.className='sat-icon-choices';
-      group.setAttribute('role','radiogroup');group.id='sat-icon-'+kind;label.id=group.id+'-label';group.setAttribute('aria-labelledby',label.id);
-      for(const value of choices){
-        const [name,set]=value.split(':'),button=el('button'),frame=el('span'),img=el('img');
-        button.type='button';button.className='sat-icon-choice';button.dataset.satIcon=value;button.setAttribute('role','radio');
-        frame.className='sat-icon-frame';img.alt='';img.src=iconSrc(name,set);img.addEventListener('error',()=>{frame.hidden=true;},{once:true});
-        frame.appendChild(img);button.append(frame,el('span',ICON_NAMES[name][set==='zen'?1:0]));
-        button.addEventListener('click',guard(()=>pickIcon(kind,value)));group.appendChild(button);
-      }
-      // Arrow keys move between pictures and choose, like any radio group.
-      group.addEventListener('keydown',event=>{
-        const right=group.matches(':dir(rtl)')?-1:1;
-        const step={ArrowRight:right,ArrowDown:1,ArrowLeft:-right,ArrowUp:-1}[event.key];if(!step)return;
-        const all=[...group.children],next=all[(all.indexOf(event.target)+step+all.length)%all.length];
-        event.preventDefault();next?.focus();next?.click();
-      });
-      row.append(label,group);icons.appendChild(row);iconPickers[kind]=group;
+    icons=section('Light Mode Icon','sat-toolbar-icons');
+    const iconLabel=icons.querySelector('h3'),iconRow=el('div'),picker=el('div');
+    iconLabel.id='sat-icon-label';iconRow.className='sat-icon-row';
+    picker.id='sat-icon-light';picker.className='sat-icon-choices';
+    picker.setAttribute('role','radiogroup');picker.setAttribute('aria-labelledby',iconLabel.id);
+    for(const [name,title]of [['sparkle','Sparkle'],['sun','Sun']]){
+      const button=el('button'),img=el('img');
+      button.type='button';button.className='sat-icon-choice';button.dataset.satIcon=name;
+      button.setAttribute('role','radio');button.setAttribute('aria-label',title);button.title=title;
+      img.alt='';button.appendChild(img);
+      button.addEventListener('click',guard(()=>Services.prefs.setIntPref(SAT_PREFIX+'lighticon',name==='sun'?1:0)));
+      picker.appendChild(button);
     }
+    picker.addEventListener('keydown',event=>{
+      if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+      if(!['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(event.key))return;
+      event.preventDefault();
+      const next=event.target.nextElementSibling||picker.firstElementChild;
+      next.focus();next.click();
+    });
+    const description=el('div');description.append(iconLabel,el('p','Dark pages use the moon.'));
+    iconRow.append(description,picker);icons.appendChild(iconRow);
     const advanced=el('details');advanced.id='sat-advanced-settings';advanced.appendChild(el('summary','Site Grouping'));panel.appendChild(advanced);
     advanced.appendChild(el('p','Give shop.example.com its own choice or let it share another site’s choice. Rules apply in every workspace.'));
     const row=el('label','Host Name'),hostname=el('input');row.className='sat-choice';hostname.id='sat-group-host';hostname.type='text';hostname.placeholder='shop.example.com';row.appendChild(hostname);advanced.appendChild(row);
@@ -425,8 +422,12 @@ function satEnvironment(win,notify){
       defaults.value=String(nativeDefault===0||nativeDefault===1?nativeDefault:2);
       const nativeScope=Services.prefs.getStringPref(SAT_PREFIX+'scope','workspace-site');
       scope.value=hasWorkspaces&&nativeScope!=='site'?'workspace-site':'site';
-      const chosen=currentIcons();
-      for(const [kind,group] of Object.entries(iconPickers))for(const button of group.children){const on=button.dataset.satIcon===chosen[kind];button.setAttribute('aria-checked',String(on));button.tabIndex=on?0:-1;}
+      const chosen=intPref('lighticon')===1?'sun':'sparkle';
+      for(const button of picker.children){
+        const name=button.dataset.satIcon,on=name===chosen,src=iconSrc(name);
+        if(button.firstElementChild.getAttribute('src')!==src)button.firstElementChild.src=src;
+        button.setAttribute('aria-checked',String(on));button.tabIndex=on?0:-1;
+      }
       paintIcons();
       try{
         const s=satRead(),selected=groups.value;

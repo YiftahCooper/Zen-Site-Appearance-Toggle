@@ -217,63 +217,79 @@ def settings(s, js, full):
 
 
 ICON_CHECK = r'''
-  // Pick each picture in the settings, then read the real toolbar icon on a Light page
-  // (field-notes) and a Dark page (crumb-kitchen): same file, same drawn size.
+  // Match both pictures to the toolbar, with default icons and legacy overrides.
   const prefsTab = window.__satShotTab, pdoc = prefsTab.linkedBrowser.contentDocument;
   const tile = v => pdoc.querySelector(`[data-sat-icon="${v}"]`);
   const field = gBrowser.tabs.find(t => t.linkedBrowser?.currentURI?.spec === arguments[0]);
   const crumb = gBrowser.tabs.find(t => t.linkedBrowser?.currentURI?.spec === arguments[1]);
   const icon = () => B().querySelector('.toolbarbutton-icon');
   const out = [];
-  for (const [kind, page] of [['light', field], ['dark', crumb]]) {
-    for (const t of pdoc.querySelectorAll(`#sat-icon-${kind} .sat-icon-choice`)) {
+  const prefix = 'mod.zensiteappearancetoggle.';
+  const prefs = Services.prefs;
+  const files = () => icon().getAttribute('src').replace(/\?v=.*$/, '');
+  const keys = ['iconset', 'override.sun', 'override.moon'];
+  for (const legacy of [false, true]) {
+    if (legacy) for (const key of keys) prefs.setIntPref(prefix + key, 1);
+    gBrowser.selectedTab = crumb; await sleep(700);
+    const moon = files();
+    for (const t of pdoc.querySelectorAll('.sat-icon-choice')) {
       gBrowser.selectedTab = prefsTab; await sleep(200); t.click(); await sleep(300);
       const want = t.querySelector('img').getAttribute('src'), size = rect(t.querySelector('img'));
       const checked = t.getAttribute('aria-checked');
-      gBrowser.selectedTab = page; await sleep(700);
-      // The drawn picture is the content box: the toolbar icon carries padding around it.
+      gBrowser.selectedTab = field; await sleep(700);
       const cs = getComputedStyle(icon()), b = rect(icon());
-      const got = icon().getAttribute('src').replace(/\?v=.*$/, ''), real = {w: b.w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h: b.h - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)};
-      out.push({value: t.dataset.satIcon, checked, same: got === want, want, got, tile: [size.w, size.h], toolbar: [real.w, real.h]});
+      const real = {w: b.w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h: b.h - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)};
+      const got = files();
+      gBrowser.selectedTab = crumb; await sleep(700);
+      out.push({legacy, value: t.dataset.satIcon, checked, same: got === want, moonUnchanged: files() === moon,
+        stylesUnchanged: keys.every(key => prefs.getIntPref(prefix + key, 0) === Number(legacy)),
+        want, got, tile: [size.w, size.h], toolbar: [real.w, real.h]});
     }
   }
+  for (const key of keys) prefs.clearUserPref(prefix + key);
   gBrowser.selectedTab = prefsTab; await sleep(200);
-  tile('sparkle:original').click(); tile('moon:original').click(); await sleep(300);
-  const d = [...pdoc.querySelectorAll('.sineItem dialog')].find(d => d.open), cw = pdoc.defaultView;
+  tile('sparkle').click(); await sleep(300);
+  const cw = pdoc.defaultView;
   const sec = pdoc.getElementById('sat-toolbar-icons'); sec.scrollIntoView(); await sleep(300); const r = sec.getBoundingClientRect();
   return {out, crop: {x: cw.mozInnerScreenX - window.mozInnerScreenX + r.left - 8, y: cw.mozInnerScreenY - window.mozInnerScreenY + r.top - 8, w: r.width + 16, h: r.height + 8}};
 '''
 
 
-# Each picture's icon colour next to the real toolbar icon's (fill and fill-opacity),
-# with the settings page selected as a user sees it.
+# The active icon is white on blue. Its neighbour uses the toolbar colour.
 ICON_COLOURS = r'''
   const pdoc = window.__satShotTab.linkedBrowser.contentDocument, pw = pdoc.defaultView;
   gBrowser.selectedTab = window.__satShotTab; await sleep(500);
   const real = getComputedStyle(B().querySelector('.toolbarbutton-icon'));
-  const want = [real.fill, real.fillOpacity];
-  return {want, tiles: [...pdoc.querySelectorAll('.sat-icon-frame img')].map(i => [i.closest('[data-sat-icon]').dataset.satIcon,
-    pw.getComputedStyle(i).fill, pw.getComputedStyle(i).fillOpacity])};
+  return [...pdoc.querySelectorAll('.sat-icon-choice')].map(button => {
+    const img = pw.getComputedStyle(button.querySelector('img'));
+    const active = button.getAttribute('aria-checked') === 'true';
+    const bg = pw.getComputedStyle(button).backgroundColor;
+    const ok = active ? bg === 'rgb(0, 102, 212)' && img.fill === 'rgb(255, 255, 255)' && img.fillOpacity === '1'
+                      : img.fill === real.fill && img.fillOpacity === real.fillOpacity;
+    return {name: button.dataset.satIcon, active, bg, fill: img.fill, opacity: img.fillOpacity, ok};
+  });
 '''
 
 
 def colours(js, theme):
-    r = js(ICON_COLOURS)
-    ok = len(r['tiles']) == 6 and all(t[1:] == r['want'] for t in r['tiles'])
-    print(('PASS ' if ok else 'FAIL ') + f'{theme}: every picture uses the toolbar icon colour {r["want"]}', r['tiles'], flush=True)
+    tiles = js(ICON_COLOURS)
+    print(theme, tiles, flush=True)
+    assert len(tiles) == 2 and sum(t['active'] for t in tiles) == 1 and all(t['ok'] for t in tiles)
 
 
 def icons(s, js, full):
-    """1.3.8 icon pictures: each picks the real toolbar icon, drawn in its colour; picture of the picker, light and dark."""
+    """Verify both pictures and capture the light and dark picker."""
     js('await open(arguments[0]); return 1;', FIELD)
     choose(js, 'light')
     js('await open(arguments[0]); return 1;', CRUMB)
     choose(js, 'dark')
     r = js(OPEN_SETTINGS)
     res = js(ICON_CHECK, FIELD, CRUMB)
+    assert len(res['out']) == 4
     for row in res['out']:
         ok = row['same'] and row['checked'] == 'true' and row['tile'] == row['toolbar']
-        print(('PASS ' if ok else 'FAIL ') + str(row), flush=True)
+        assert ok and row['stylesUnchanged'] and row['moonUnchanged'], row
+        print('PASS', row, flush=True)
     c = res['crop']
     colours(js, 'light')
     s.grab(SCRATCH / 'icons-light.png', crop=(c['x'], c['y'], c['w'], c['h']))
