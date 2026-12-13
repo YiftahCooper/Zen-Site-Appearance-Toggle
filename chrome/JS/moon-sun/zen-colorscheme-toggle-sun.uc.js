@@ -142,6 +142,7 @@
   }
 
   let _lastWorkspaceId = null;
+  let _menuWorkspaceId = null;
 
   // The preference is shared by every window, so only the window in front
   // applies its workspace's appearance, and applies it again whenever it comes
@@ -153,6 +154,11 @@
 
   function onTabSelect() {
     const currentId = getActiveWorkspaceId();
+    // Zen can switch workspaces while the toolbar menu is still open.
+    if (_menuWorkspaceId && currentId !== _menuWorkspaceId) {
+      _menuWorkspaceId = null;
+      document.getElementById("toolbar-context-menu")?.hidePopup();
+    }
     if (!currentId || !isFrontWindow()) return;
     if (currentId !== _lastWorkspaceId) {
       _lastWorkspaceId = currentId;
@@ -228,6 +234,8 @@
       item.hidden = true;
       item.addEventListener("command", () => {
         const uuid = getActiveWorkspaceId();
+        // A command can arrive before the workspace change notification.
+        if (!uuid || uuid !== _menuWorkspaceId) return;
         setWorkspaceDefault(uuid, opt.value);
         applyWorkspaceState(uuid);
       });
@@ -237,12 +245,14 @@
     let _fromOurBtn = false;
     btn.addEventListener("contextmenu", () => { _fromOurBtn = true; }, true);
 
-    toolbarCtx.addEventListener("popupshowing", () => {
-      const show = _fromOurBtn;
+    toolbarCtx.addEventListener("popupshowing", (event) => {
+      // Submenu events bubble here too. Leave the parent menu alone.
+      if (event.target !== toolbarCtx) return;
+      _menuWorkspaceId = _fromOurBtn ? getActiveWorkspaceId() : null;
+      const show = !!_menuWorkspaceId;
       _fromOurBtn = false;
       document.getElementById("zen-ws-sep").hidden = !show;
-      const uuid    = getActiveWorkspaceId();
-      const current = getWorkspaceDefault(uuid);
+      const current = getWorkspaceDefault(_menuWorkspaceId);
       for (const opt of WS_OPTIONS) {
         const item = document.getElementById(opt.id);
         item.hidden = !show;
