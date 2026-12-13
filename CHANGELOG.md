@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.11 (13 December 2026)
+
+- English help text in settings now keeps punctuation at the end of the
+  sentence in right-to-left windows.
+- The Site Grouping preview now separates saved workspace choices from
+  the next sentence.
+
 ## 1.3.10 (13 December 2026)
 
 - The button now closes the overflow panel after a click. An error from

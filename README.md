@@ -6,7 +6,7 @@ choice for the website. The rest of the web keeps following your normal setting.
 
 ![The same recipe website twice. Left: Light, and the button at the top of Zen's sidebar shows a sparkle. Right: Dark, and the button shows a moon.](images/light-and-dark.png)
 
-*Version 1.3.10. A mod for [Zen Browser](https://zen-browser.app/), maintained by
+*Version 1.3.11. A mod for [Zen Browser](https://zen-browser.app/), maintained by
 YiftahCooper as a fork of
 [Zen Site Appearance Toggle by ravenothere](https://github.com/ravenothere/Zen-Site-Appearance-Toggle).*
 

@@ -76,7 +76,7 @@ node --test tests/*.test.cjs
 python -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Expect generated-file parity, 235 passing JavaScript checks and 10 passing
+Expect generated-file parity, 250 passing JavaScript checks and 10 passing
 Python helper checks on this revision. They normally finish within seconds.
 Stop on a failure and inspect it before rerunning. These commands do not change
 the mod; after a source edit, run `node tools/build.cjs` deliberately and review

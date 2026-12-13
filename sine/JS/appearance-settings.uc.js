@@ -252,7 +252,7 @@ function satEnvironment(win,notify){
     [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogContent menulist {flex:0 0 auto;min-width:170px;max-width:52%;margin-inline:0;}
     #sat-settings-panel {display:grid;gap:10px;padding:0;font-size:14px;line-height:1.45;}
     #sat-settings-panel h3 {font-size:15px;margin:0 0 8px;}
-    #sat-settings-panel p {margin:6px 0 0;}
+    #sat-settings-panel p {margin:6px 0 0;unicode-bidi:plaintext;}
     #sat-settings-panel .sat-section {display:block;margin:0;padding-bottom:10px;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);}
     #sat-settings-panel .sat-choice {display:grid;grid-template-columns:minmax(0,1fr) 210px;align-items:center;gap:12px;}
     #sat-settings-panel select,#sat-settings-panel input {box-sizing:border-box;min-width:0;width:100%;margin:0;padding:6px 10px;}
@@ -399,9 +399,9 @@ function satEnvironment(win,notify){
         const s=satRead(),target=groups.value==='automatic'?null:groups.value==='independent'?'host:'+new URL('https://'+hostname.value.trim()).hostname:groups.value;
         const next=AppearancePolicy.setGrouping(s,hostname.value.trim(),target);
         const site=AppearancePolicy.recogniseSite('https://'+hostname.value.trim(),{baseDomain:h=>Services.eTLD.getBaseDomainFromHost(h),userRules:next.groups});
-        const detail=scope.value==='site'?'Shared choice: '+label(s.sites[site.key])+'.':
-          Object.entries(s.workspaceSites).filter(([,choices])=>choices[site.key]).map(([id,choices])=>workspaceLabel(id)+': '+label(choices[site.key])).join('; ')||'No workspace has a saved choice; the browser default applies.';
-        preview.textContent=`Group: ${site.label}. ${detail} Earlier choices are retained. Non-default ports keep separate choices.`;
+        const detail=scope.value==='site'?'Shared choice: '+label(s.sites[site.key]):
+          Object.entries(s.workspaceSites).filter(([,choices])=>choices[site.key]).map(([id,choices])=>workspaceLabel(id)+': '+label(choices[site.key])).join('; ')||'No workspace has a saved choice. The browser default applies';
+        preview.textContent=`Group: ${site.label}. ${detail}. Earlier choices are retained. Non-default ports keep separate choices.`;
       }catch(e){preview.textContent='';message.textContent=e.message;}
     }
     function editGrouping(){message.textContent='';previewChoice();}

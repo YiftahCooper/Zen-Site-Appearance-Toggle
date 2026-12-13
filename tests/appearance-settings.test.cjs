@@ -181,14 +181,25 @@ test('fixing or clearing a pasted URL replaces the stale grouping error and prev
 test('cleanup stops preference reactions and removes only SAT controls',()=>{
  const s=setup();assert.ok(s.w.__satSettings);s.w.__satSettings.stop();assert.equal(s.w.document.getElementById('sat-settings-panel'),null);assert.ok(s.w.document.querySelector('[mod-id]'));s.close();
 });
+test('RTL settings resolve help and status text separately from the controls',()=>{
+ const s=setup(),doc=s.w.document;
+ try{
+  doc.documentElement.dir='rtl';
+  const bidi=selector=>s.w.getComputedStyle(doc.querySelector(selector)).unicodeBidi;
+  for(const selector of ['#sat-settings-panel .sat-section p','#sat-group-preview','#sat-settings-message'])assert.equal(bidi(selector),'plaintext');
+  assert.notEqual(bidi('#sat-icon-light'),'plaintext');
+  assert.equal(s.writes,0);
+ }finally{s.close();}
+});
 test('group preview uses the selected scope and resolves independent and automatic destinations',()=>{
  const s=setup();let store=policy.emptyStore();
  store=policy.setChoice(store,{scope:'site',siteKey:'domain:example.com'},'dark');
  store=policy.setChoice(store,{scope:'workspace-site',workspaceId:'A',siteKey:'domain:example.com'},'light');
  s.w.satWrite(store);s.change('sat-scope','workspace-site');s.change('sat-group-host','shop.example.com');s.change('sat-group-target','domain:example.com');
- let text=s.w.document.getElementById('sat-group-preview').textContent;
- assert.match(text,/Light/i);assert.doesNotMatch(text,/Saved site choice: dark/);
+ const preview=()=>s.w.document.getElementById('sat-group-preview').textContent;
+ assert.match(preview(),/Light\. Earlier choices/);assert.doesNotMatch(preview(),/Dark/i);
+ s.change('sat-group-target','independent');assert.match(preview(),/browser default applies\. Earlier choices/);
  s.change('sat-scope','site');s.change('sat-group-target','automatic');
- assert.match(s.w.document.getElementById('sat-group-preview').textContent,/Dark/i);
- s.change('sat-group-target','independent');assert.match(s.w.document.getElementById('sat-group-preview').textContent,/browser default/i);s.close();
+ assert.match(preview(),/Dark\. Earlier choices/);
+ s.change('sat-group-target','independent');assert.match(preview(),/browser default\. Earlier choices/);s.close();
 });
