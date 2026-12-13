@@ -325,7 +325,9 @@ def main():
     SCRATCH.mkdir(parents=True, exist_ok=True)
     display = os.environ.get('ZENSHOT_DISPLAY', '127.0.0.1:95')
     prefs = dict(PREFS, **{'network.proxy.http_port': srv.server_address[1]})
-    with Screen(size=(1280, 800), scale=2, display=display) as s, s.zen('sat-shots', mods=[REPO], prefs=prefs) as z:
+    # Give both setup controls room below the two saved choices.
+    height = 960 if 'settings' in names or 'icons' in names or not names else 800
+    with Screen(size=(1280, height), scale=2, display=display) as s, s.zen('sat-shots', mods=[REPO], prefs=prefs) as z:
         z.ready()
         ZEN.append(z)
         s.fit(z)

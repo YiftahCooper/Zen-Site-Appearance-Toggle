@@ -157,6 +157,17 @@ test('native System value and legacy Auto both display System without rewriting 
  }
  s.close();
 });
+test('Google and Gemini setup opens independently of site grouping',()=>{
+ const s=setup(),doc=s.w.document;
+ try{
+  const grouping=doc.getElementById('sat-advanced-settings'),setupPanel=doc.getElementById('sat-website-setup');
+  assert.equal(grouping.parentNode,doc.getElementById('sat-settings-panel'));
+  assert.equal(setupPanel.parentNode,grouping.parentNode);
+  assert.match(setupPanel.querySelector('summary').textContent,/Google and Gemini/);
+  setupPanel.open=true;
+  assert.equal(grouping.open,false);assert.equal(s.writes,0);
+ }finally{s.close();}
+});
 test('scope changes preserve saved choices and grouping changes use real policy',()=>{
  const s=setup();s.change('sat-scope','workspace-site');assert.equal(s.prefs.get('mod.zensiteappearancetoggle.scope'),'workspace-site');
  s.change('sat-group-host','shop.example.com');s.change('sat-group-target','independent');s.click('sat-group-apply');

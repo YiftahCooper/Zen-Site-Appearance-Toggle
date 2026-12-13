@@ -67,7 +67,7 @@ External websites opened from image results keep their own groups. Non-default
 ports stay separate.
 
 Grouping does not learn from toolbar clicks. **Apply grouping** (under
-**Advanced: site grouping and icon overrides**) changes which saved choice an
+**Site Grouping**) changes which saved choice an
 exact hostname uses; it does not apply a colour or save a new choice. Enter a
 hostname to:
 
@@ -116,7 +116,7 @@ If that fails, the text stays available under **Copy unsent Google search** in
 the button's right-click menu. Only choosing that command writes to the
 clipboard; no draft is saved to preferences, files or the setup journal.
 
-**Undo website setup** (under Advanced → Website setup) restores the original
+**Undo website setup** (under Website Setup for Google and Gemini) restores the original
 website-owned theme preference after an independent check. It leaves saved
 toolbar choices alone. If the website's theme was changed outside the mod, Undo
 reports the conflict and keeps it. Disabling the mod alone does not undo

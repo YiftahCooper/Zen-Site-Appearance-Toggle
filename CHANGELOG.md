@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.12 (13 December 2026)
+
+- Site Grouping and Website Setup for Google and Gemini now open separately.
+  You can reach Undo without first opening the grouping rules. The settings
+  have shorter explanations and fit narrow windows.
+
 ## 1.3.11 (13 December 2026)
 
 - English help text in settings now keeps punctuation at the end of the

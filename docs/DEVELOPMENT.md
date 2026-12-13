@@ -6,6 +6,14 @@ verification results. Browser profiles, cookies, local captures, recordings and
 old build directories are not prerequisites. Do not copy a user's browser
 profile to reproduce a bug.
 
+Version 1.3.12 gives Site Grouping and Website Setup separate sections.
+In disposable Linux Zen 1.26b with Sine, Website Setup opened with Site
+Grouping closed. Saving an independent rule for `shop.example.com` worked
+in a 760 × 570 window. At 640 × 680 and 200% page zoom (223 CSS pixels of
+page width), both sections fit without horizontal scrolling and the Close
+button remained usable. Run `tools/readme_screenshots.py settings icons` to capture
+the settings and compare all six icon choices with the toolbar.
+
 Version 1.3.10 keeps website setup errors on the matching tab and address,
 including Google's own repaint URL. A retained search is still available
 by explicit right-click command when the tab no longer has a supported URL.

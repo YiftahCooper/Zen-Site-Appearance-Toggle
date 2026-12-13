@@ -14,12 +14,13 @@
       max-width:calc(100vw - 32px)!important;max-height:calc(100vh - 32px)!important;
       overflow-y:auto;padding:18px!important;
     }
+    [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogTopBar {flex-wrap:wrap;}
     [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogContent {width:100%;min-width:0;max-width:none;}
     [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogContent>* {width:auto;padding:0;box-sizing:border-box;}
     [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceLabel {white-space:normal;overflow-wrap:anywhere;min-width:0;}
     [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogContent hbox {min-width:0;gap:10px;}
     [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogContent menulist {flex:0 0 auto;min-width:170px;max-width:52%;margin-inline:0;}
-    #sat-settings-panel {display:grid;gap:10px;padding:0;font-size:14px;line-height:1.45;}
+    #sat-settings-panel {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;overflow-wrap:anywhere;padding:0;font-size:14px;line-height:1.45;}
     #sat-settings-panel h3 {font-size:15px;margin:0 0 8px;}
     #sat-settings-panel p {margin:6px 0 0;unicode-bidi:plaintext;}
     #sat-settings-panel .sat-section {display:block;margin:0;padding-bottom:10px;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);}
@@ -35,7 +36,7 @@
     #sat-settings-panel button {margin-inline:0;}
     #sat-settings-message:empty {display:none;}
     #sat-settings-panel .sat-icon-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:8px;}
-    #sat-settings-panel .sat-icon-choices {display:flex;flex-wrap:wrap;gap:6px;}
+    #sat-settings-panel .sat-icon-choices {min-width:0;display:flex;flex-wrap:wrap;gap:6px;}
     #sat-settings-panel .sat-icon-choice {display:flex;flex-direction:column;align-items:center;gap:4px;min-width:76px;margin:0;padding:6px 8px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;}
     #sat-settings-panel .sat-icon-choice[aria-checked="true"] {border-color:AccentColor;outline:1px solid AccentColor;background:color-mix(in srgb,AccentColor 12%,transparent);}
     #sat-settings-panel .sat-icon-choice:disabled {cursor:default;opacity:.6;}
@@ -44,7 +45,7 @@
     #sat-settings-panel .sat-icon-frame {display:grid;place-items:center;width:32px;height:32px;border-radius:6px;background:color-mix(in srgb,currentColor 8%,transparent);}
     #sat-settings-panel .sat-icon-frame img {width:16px;height:16px;-moz-context-properties:fill,fill-opacity;fill:currentColor;fill-opacity:1;}
     @media(max-width:600px) {
-      #sat-settings-panel .sat-choice,#sat-settings-panel .sat-record,#sat-settings-panel .sat-icon-row {grid-template-columns:1fr;gap:4px;}
+      #sat-settings-panel .sat-choice,#sat-settings-panel .sat-record,#sat-settings-panel .sat-icon-row {grid-template-columns:minmax(0,1fr);gap:4px;}
       [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogContent hbox {flex-wrap:wrap;}
       [mod-id="zen-site-appearance-toggle"] .sineItemPreferenceDialogContent menulist {max-width:100%;}
     }
@@ -122,14 +123,14 @@
     }
     const defaultSection=section('Browser Default');
     const defaults=select(defaultSection,'sat-browser-default','Appearance Without a Saved Choice',[[2,'System'],[1,'Light'],[0,'Dark']]);
-    defaultSection.appendChild(el('p','What websites get until you choose for them. System follows your computer\'s light or dark setting. This is the same setting as Website Appearance in Zen\'s own settings.'));
+    defaultSection.appendChild(el('p','Changes Zen’s Website Appearance setting. System follows your computer.'));
     const remember=section('Remember Website Choices');
     const hasWorkspaces=Services.appinfo?.name?.toLowerCase().includes('zen');
     const scope=select(remember,'sat-scope','Remember Choices',hasWorkspaces?[['workspace-site','Within Each Workspace'],['site','Across All Workspaces']]:[['site','For Each Website']]);
-    remember.appendChild(el('p','A click on the button saves Light or Dark for the website. Within each workspace, a website can be Dark in one workspace and Light in another. Each way keeps its own list, so switching back brings your earlier choices back. Right-click the button for System, or to forget the choice.'));
+    remember.appendChild(el('p','Choose separately in each workspace or share one choice per site. Switching back restores your earlier list.'));
     const savedSection=section('Saved Appearance Choices'),saved=el('div');saved.id='sat-saved-choices';savedSection.appendChild(saved);
     icons=section('Toolbar Icons','sat-toolbar-icons');
-    icons.appendChild(el('p','The button shows how the website looks now. Each icon below is drawn as the toolbar draws it; click one to use it.'));
+    icons.appendChild(el('p','Pick the icon the button shows for a light page and for a dark page.'));
     const iconPickers={};
     for(const [kind,title,choices] of [['light','Light',['sparkle:original','sun:original','sparkle:zen','sun:zen']],['dark','Dark',['moon:original','moon:zen']]]){
       const row=el('div'),label=el('span',title+' Icon'),group=el('div');row.className='sat-icon-row';group.className='sat-icon-choices';
@@ -150,16 +151,15 @@
       });
       row.append(label,group);icons.appendChild(row);iconPickers[kind]=group;
     }
-    const advanced=el('details');advanced.id='sat-advanced-settings';advanced.appendChild(el('summary','Advanced: Site Grouping and Website Setup'));panel.appendChild(advanced);
-    advanced.appendChild(el('h3','Site Grouping'));
-    advanced.appendChild(el('p','A choice covers a whole website: its domain, plus a built-in list of hosts that belong together (Google Search and Google Images, for example). Here you can make one exact host name share another website\'s choice, or keep it apart from its domain. Rules apply in every workspace.'));
+    const advanced=el('details');advanced.id='sat-advanced-settings';advanced.appendChild(el('summary','Site Grouping'));panel.appendChild(advanced);
+    advanced.appendChild(el('p','Give shop.example.com its own choice or let it share another site’s choice. Rules apply in every workspace.'));
     const row=el('label','Host Name'),hostname=el('input');row.className='sat-choice';hostname.id='sat-group-host';hostname.type='text';hostname.placeholder='shop.example.com';row.appendChild(hostname);advanced.appendChild(row);
     const groups=select(advanced,'sat-group-target','Share Choice With',[['automatic','Automatic'],['independent','Nobody (Keep It Separate)']]);
     const preview=el('p');preview.id='sat-group-preview';advanced.appendChild(preview);
     const button=el('button','Apply grouping');button.type='button';button.id='sat-group-apply';advanced.appendChild(button);
     const existing=el('ul');existing.id='sat-saved-groups';advanced.appendChild(existing);
-    const websiteSetup=el('details');websiteSetup.id='sat-website-setup';websiteSetup.appendChild(el('summary','Website Setup'));
-    const setupRecords=el('div');websiteSetup.appendChild(setupRecords);advanced.appendChild(websiteSetup);
+    const websiteSetup=el('details');websiteSetup.id='sat-website-setup';websiteSetup.appendChild(el('summary','Website Setup for Google and Gemini'));
+    const setupRecords=el('div');websiteSetup.appendChild(setupRecords);panel.appendChild(websiteSetup);
     message=el('p');message.id='sat-settings-message';message.setAttribute('role','status');panel.appendChild(message);
     const label=v=>({dark:'Dark',light:'Light',system:'System',inherit:'the browser default'})[v||'inherit'];
     function previewChoice(){
@@ -224,7 +224,7 @@
         const runtime=setupRuntime();
         if(!runtime)setupRecords.appendChild(el('p','Reopen a normal browser window to view and undo website setup.'));
         else{
-          setupRecords.appendChild(el('p','Undo restores the website theme preference that automatic setup changed. Saved toolbar choices stay intact.'));
+          setupRecords.appendChild(el('p','Undo restores the site’s previous theme setting. Your toolbar choices stay saved.'));
           const records=runtime.records();
           if(!records.length)setupRecords.appendChild(el('p','No website settings have been changed by this mod.'));
           for(const item of records){
