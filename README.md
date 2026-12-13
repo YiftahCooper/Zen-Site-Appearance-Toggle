@@ -48,9 +48,10 @@ Left-clicking still works as a manual override anytime — it temporarily overri
 If you already have Sine installed, find this mod in [Sine store](https://sineorg.github.io/store/) and install it directly — no manual file copying needed.
 
 Open **Settings → More settings → Sine Mods** and click the gear on this mod.
-Pick a picture for light mode and one for dark mode. The defaults are Sparkle
-and Moon. Your choices apply immediately. If you already picked icons, those
-choices carry over.
+Under **Light Mode Icon**, click **Sparkle** (the default) or **Sun**.
+A blue background marks your choice. The change takes effect immediately. You can also
+use the arrow keys to switch. Dark pages use the moon. Your existing
+icon styles carry over when you update.
 
 The toolbar icons no longer need the old SVG checkbox. Updating leaves the
 browser setting unchanged. To restore its default, reset
