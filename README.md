@@ -47,13 +47,14 @@ Left-clicking still works as a manual override anytime — it temporarily overri
 
 If you already have Sine installed, find this mod in [Sine store](https://sineorg.github.io/store/) and install it directly — no manual file copying needed.
 
-Sine also lets you customize the icons from its settings panel. You can:
+Open **Settings → More settings → Sine Mods** and click the gear on this mod.
+Pick a picture for light mode and one for dark mode. The defaults are Sparkle
+and Moon. Your choices apply immediately. If you already picked icons, those
+choices carry over.
 
-- **Choose an icon set** — pick between *Original* (the custom icons made for this mod) or *Zen* (Zen Browser's own built-in icons)
-- **Choose your light mode icon** — pick between ✨ Sparkle or ☀️ Sun
-- **Override individual icons** — optionally mix and match, e.g. Zen's moon with the Original sparkle, or any other combination
-
-All changes apply instantly without restarting.
+The toolbar icons no longer need the old SVG checkbox. Updating leaves the
+browser setting unchanged. To restore its default, reset
+`svg.context-properties.content.enabled` in `about:config`.
 
 > New to Sine? See the [Sine installation guide](https://github.com/CosmoCreeper/Sine#%EF%B8%8F-installation).
 

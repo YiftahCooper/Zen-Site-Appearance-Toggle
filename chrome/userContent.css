@@ -1,0 +1,100 @@
+/* Limit these rules to this mod's Sine panel. */
+@-moz-document url-prefix("about:preferences"), url-prefix("about:settings") {
+  [mod-id="zen-site-appearance-toggle"] {
+    .sineItemPreferenceDialog {
+      box-sizing: border-box !important;
+      width: min(560px, 100vw - 32px) !important;
+      min-width: 0 !important;
+    }
+
+    .sineItemPreferenceDialogTopBar {
+      flex-wrap: wrap;
+    }
+
+    .sineItemPreferenceDialogContent {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    .sineItemPreferenceDialogContent > * {
+      box-sizing: border-box;
+      min-width: 0;
+      margin-inline: 0 !important;
+      padding-inline: 0 !important;
+    }
+
+    .sineItemPreferenceDialogContent > vbox:has(hr) {
+      padding: 16px 0 8px !important;
+    }
+
+    .sineItemPreferenceDialogContent hr {
+      display: none;
+    }
+
+    .separator-label {
+      position: static !important;
+      transform: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      color: inherit !important;
+      background: transparent !important;
+      font-size: 1.15em;
+      font-weight: 600;
+    }
+
+    .sineItemPreferenceLabel {
+      overflow-wrap: anywhere;
+    }
+
+    #sat-toolbar-icons {
+      fieldset {
+        min-width: 0;
+        padding: 0;
+        margin: 12px 0 0;
+        border: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      legend {
+        font-size: 1.15em;
+        font-weight: 600;
+        padding: 0;
+        margin-bottom: 8px;
+      }
+
+      label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+        cursor: pointer;
+      }
+
+      label:hover {
+        background: color-mix(in srgb, currentColor 8%, transparent);
+      }
+
+      label:has(:checked) {
+        border-color: AccentColor;
+        background: color-mix(in srgb, AccentColor 12%, transparent);
+      }
+
+      input {
+        margin: 0;
+      }
+
+      img {
+        width: 16px;
+        height: 16px;
+        -moz-context-properties: fill, fill-opacity;
+        fill: currentColor;
+        fill-opacity: 1;
+      }
+    }
+  }
+}

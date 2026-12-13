@@ -5,7 +5,8 @@
   "homepage": "https://github.com/ravenothere/Zen-Site-Appearance-Toggle",
   "image": "https://raw.githubusercontent.com/ravenothere/Zen-Site-Appearance-Toggle/refs/heads/main/images/zen-site-appearance-toggle-preview.png",
   "style": {
-    "chrome": "chrome/userChrome.css"
+    "chrome": "chrome/userChrome.css",
+    "content": "chrome/userContent.css"
   },
   "scripts": {
     "sine/JS/zen-colorscheme-toggle.uc.js": {
@@ -14,6 +15,10 @@
       "include": [
         "chrome://browser/content/browser.xhtml"
       ]
+    },
+    "sine/JS/appearance-settings.uc.js": {
+      "name": "Toolbar icon choices",
+      "include": ["about:preferences*", "about:settings*"]
     }
   },
   "preferences": "preferences.json",
